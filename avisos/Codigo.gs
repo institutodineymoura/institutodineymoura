@@ -16,7 +16,7 @@ const SERVICOS = ['Exame de vista', 'Atendimento psicológico adulto', 'Aulas de
 const ESPERA = ['Atendimento psicológico adulto', 'Aulas de forró'];
 const NOME_REMETENTE = 'Instituto Diney Moura';
 const WHATSAPP_INSTITUTO = '553193443778';    // (31) 9344-3778
-const SITE = 'https://institutodineymoura.github.io';
+const SITE = 'https://institutodineymoura.com.br';
 const ENDERECO_PADRAO = 'R. José Ovídio Guerra, 260 – Cardoso, Belo Horizonte – MG';
 const FUSO = 'America/Sao_Paulo';
 

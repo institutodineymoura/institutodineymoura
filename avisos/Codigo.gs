@@ -11,7 +11,9 @@
  */
 
 // ===== Ajustes =====
-const SERVICOS = ['Exame de vista'];          // serviços com lista de avisos
+const SERVICOS = ['Exame de vista', 'Atendimento psicológico adulto', 'Aulas de forró'];  // serviços com lista de avisos
+// Serviços em que a lista é de ESPERA por vaga (e não por uma data de atendimento)
+const ESPERA = ['Atendimento psicológico adulto', 'Aulas de forró'];
 const NOME_REMETENTE = 'Instituto Diney Moura';
 const WHATSAPP_INSTITUTO = '553193443778';    // (31) 9344-3778
 const SITE = 'https://institutodineymoura.github.io';
@@ -213,6 +215,19 @@ function enviarAvisos() {
 // =====================================================================
 function emailConfirmacao_(nome, email, interesse) {
   const primeiro = esc_(primeiroNome_(nome));
+  if (ESPERA.indexOf(interesse) >= 0) {
+    MailApp.sendEmail({
+      to: email, name: NOME_REMETENTE,
+      subject: 'Você está na lista de espera — ' + interesse,
+      htmlBody: moldura_(
+        '<p>Olá, ' + primeiro + '!</p>' +
+        '<p>Seu nome está na <strong>lista de espera</strong> do Instituto Diney Moura para <strong>' + esc_(interesse) + '</strong>.</p>' +
+        '<p>No momento as vagas estão preenchidas. Assim que abrir uma vaga, mandamos um e-mail para você com as informações para garantir o seu atendimento.</p>'),
+      body: 'Olá, ' + primeiroNome_(nome) + '! Seu nome está na lista de espera do Instituto Diney Moura para ' + interesse +
+        '. Assim que abrir uma vaga, avisamos por e-mail.'
+    });
+    return;
+  }
   const html = moldura_(
     '<p>Olá, ' + primeiro + '!</p>' +
     '<p>Seu nome está na lista de avisos de <strong>' + esc_(interesse.toLowerCase()) + '</strong> do Instituto Diney Moura.</p>' +
@@ -227,6 +242,7 @@ function emailConfirmacao_(nome, email, interesse) {
 }
 
 function emailAviso_(nome, email, ev) {
+  if (ESPERA.indexOf(ev.servico) >= 0) return emailVaga_(nome, email, ev);
   const quando = dataPorExtenso_(ev.data) + (ev.horario ? ', às ' + ev.horario : '');
   const local = ev.local || ENDERECO_PADRAO;
   const zap = 'https://wa.me/' + WHATSAPP_INSTITUTO + '?text=' +
@@ -252,6 +268,32 @@ function emailAviso_(nome, email, ev) {
   });
 }
 
+/** Aviso de vaga aberta (serviços de lista de espera). */
+function emailVaga_(nome, email, ev) {
+  const quando = 'a partir de ' + dataPorExtenso_(ev.data) + (ev.horario ? ', ' + ev.horario : '');
+  const zap = 'https://wa.me/' + WHATSAPP_INSTITUTO + '?text=' +
+    encodeURIComponent('Olá! Recebi o aviso da lista de espera e quero garantir minha vaga em: ' + ev.servico + '.');
+  const html = moldura_(
+    '<p>Olá, ' + esc_(primeiroNome_(nome)) + '!</p>' +
+    '<p>Boa notícia: <strong>abriu vaga</strong> em <strong>' + esc_(ev.servico) + '</strong>, que você estava esperando.</p>' +
+    '<table style="border-collapse:collapse;margin:8px 0 18px;font-size:16px">' +
+    linhaTabela_('Serviço', ev.servico) +
+    linhaTabela_('Início', quando) +
+    linhaTabela_('Onde', ev.local || ENDERECO_PADRAO) +
+    (ev.vagas ? linhaTabela_('Vagas', String(ev.vagas)) : '') +
+    (ev.obs ? linhaTabela_('Importante', ev.obs) : '') +
+    '</table>' +
+    '<p><a href="' + zap + '" style="display:inline-block;background:#3fb39a;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Garantir minha vaga pelo WhatsApp</a></p>' +
+    '<p style="color:#4d4d4d;font-size:14px">As vagas são limitadas e preenchidas por ordem de contato.</p>');
+  MailApp.sendEmail({
+    to: email, name: NOME_REMETENTE,
+    subject: 'Abriu vaga: ' + ev.servico,
+    htmlBody: html,
+    body: 'Olá, ' + primeiroNome_(nome) + '! Abriu vaga em ' + ev.servico + ' (' + quando +
+      '). Garanta sua vaga pelo WhatsApp: ' + zap
+  });
+}
+
 function moldura_(conteudo) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;color:#141414;line-height:1.5;max-width:560px">' +
     '<div style="height:6px;background:linear-gradient(90deg,#e3342f 25%,#f2c500 25% 50%,#3fb39a 50% 75%,#2f78c8 75%)"></div>' +
@@ -273,7 +315,10 @@ function linkWhatsApp_(nome, whats, ev) {
   const d = soDigitos_(whats);
   if (d.length < 10) return '';
   const numero = d.length <= 11 ? '55' + d : d;
-  const texto = 'Olá, ' + primeiroNome_(nome) + '! Aqui é do Instituto Diney Moura. Saiu a data de ' +
+  const texto = ESPERA.indexOf(ev.servico) >= 0
+    ? 'Olá, ' + primeiroNome_(nome) + '! Aqui é do Instituto Diney Moura. Abriu vaga em ' + ev.servico +
+      ', que você estava esperando. Quer garantir a sua?'
+    : 'Olá, ' + primeiroNome_(nome) + '! Aqui é do Instituto Diney Moura. Saiu a data de ' +
     ev.servico.toLowerCase() + ': ' + dataPorExtenso_(ev.data) + (ev.horario ? ', às ' + ev.horario : '') +
     '. Quer garantir sua vaga?';
   const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto);

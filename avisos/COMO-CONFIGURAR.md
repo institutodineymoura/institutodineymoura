@@ -3,7 +3,10 @@
 Quem clica em **"Quero ser avisado"** no site fica guardado numa Planilha Google.
 Quando o Instituto publica uma data na planilha, a data aparece no site e todo mundo da lista recebe um e-mail.
 
-Por enquanto só o **Exame de vista** está ligado.
+Serviços ligados:
+
+- **Exame de vista**: lista de avisos de **data**.
+- **Atendimento psicológico adulto** e **Aulas de forró**: lista de **espera por vaga** (o site mostra "Lotado no momento").
 
 ## 1. Criar a planilha (uma vez só, uns 10 minutos)
 
@@ -39,11 +42,24 @@ Por enquanto só o **Exame de vista** está ligado.
 - Quem se cadastrar depois que a data já foi avisada entra na lista e recebe o aviso da **próxima** data.
 - Depois que o dia passa, a data sai do site sozinha.
 
+**Quando abrir vaga no atendimento psicológico adulto ou nas aulas de forró**, preencha uma linha na aba **Agenda**:
+
+| Serviço | Data | Horário | Local | Vagas | Observações | Publicar e avisar |
+|---|---|---|---|---|---|---|
+| Atendimento psicológico adulto | 05/01/2027 | *(opcional)* | *(em branco = sede)* | 3 | Atendimento às terças. | ☑ |
+
+- **Data** é o dia a partir do qual a vaga vale. Enquanto essa data não passar, o card mostra **"Vagas abertas"** em vez de **"Lotado no momento"**.
+- Quem está na lista de espera recebe o e-mail **"Abriu vaga"** com o botão do WhatsApp.
+- Quando as vagas forem preenchidas, desmarque **Publicar e avisar** (ou apague a linha). O card volta a mostrar **"Lotado no momento"** e a lista de espera continua recebendo cadastros.
+
 **Se alguém responder SAIR**, mude a **Situação** dessa pessoa para **Cancelado**.
 
 **Limite:** uma conta Gmail comum manda cerca de 100 e-mails por dia por aqui. Se a lista passar disso, o resto é enviado no dia seguinte, sem precisar fazer nada.
 
 ## Se precisar mudar o script depois
+
+Depois de colar um código novo que traga um serviço novo, rode também o menu **Instituto → Configurar planilha (1ª vez)** para a lista de serviços da aba Agenda ser atualizada. Pode rodar sem medo: não apaga nenhum cadastro.
+
 
 Cole o código novo, salve e vá em **Implantar → Gerenciar implantações → lápis (editar) → Versão: Nova versão → Implantar**.
 O endereço `/exec` continua o mesmo, então o site não precisa mudar.

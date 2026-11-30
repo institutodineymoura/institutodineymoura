@@ -257,6 +257,16 @@ dialog#inauguracao::backdrop{background:rgba(10,10,10,.6)}
  .h-ev{z-index:2;left:44px;right:44px;bottom:26px;max-width:none}
 }
 @media(max-width:820px) and (prefers-reduced-motion:reduce){.mpz.t1,.mpz.t2,.mpz.t3{animation:none}}
+
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pills .pill{margin-top:0}
+.pill.soc{background:#fff3c4;color:#7a5a00}
+.sub-at{margin-top:14px;display:grid;gap:10px}
+.sa{background:var(--surf);border-radius:14px;padding:12px}
+.sa-t strong{display:block;font-size:16px}.sa-t span{font-size:14px;color:var(--mut)}
+.sa .more{margin-top:10px}.sa .prox{margin-top:8px}
+.prox.lot{background:#fde4e3;color:#a3201b}
+.doar{margin-top:14px;background:var(--surf);border-radius:14px;padding:12px;font-size:15px;color:var(--mut)}
+.doar strong{color:var(--ink)}.doar .more{margin-top:10px}
 </style>
 </head>
 <body>
@@ -520,22 +530,30 @@ const cores=['r','y','g','b'];
    Enquanto estiver vazio, o botão "Quero ser avisado" não aparece. */
 const AVISOS_URL='https://script.google.com/macros/s/AKfycby0QRjr7anqigrTmna95BR0lLaKhkSy4sbGfoyBSm6Lb-ONAQkCzoEHMSTlopj1qhfzTw/exec';
 /* título do card → nome do serviço na planilha */
-const AVISOS={'Exames de vista':'Exame de vista'};
+const AVISOS={'Exames de vista':'Exame de vista','Aulas de forró':'Aulas de forró'};
+/* serviços em que a lista é de espera (vaga), e não de data */
+const ESPERA=['Atendimento psicológico adulto','Aulas de forró'];
+const LOTADO={'Atendimento psicológico adulto':'O atendimento psicológico para adultos está lotado no momento.','Aulas de forró':'As aulas de forró estão lotadas no momento.'};
 const acoes=[
- ['pilates','Aulas de pilates','Movimento e bem-estar para a comunidade.'],
- ['bale','Balé infantil','Aulas para crianças, com disciplina e alegria.'],
- ['olho','Exames de vista','Cuidado com a visão, sem custo.','Gratuito'],
- ['lei','Atendimento jurídico','Orientação para quem precisa de apoio legal.'],
- ['psico','Atendimento psicológico','Escuta e acolhimento com profissional.'],
- ['bazar','Bazar solidário','Peças a preço justo que viram ajuda.'],
- ['tesoura','Curso de barbearia','Profissão e renda para quem quer começar.'],
- ['musica','Aulas de forró','Cultura, convivência e diversão.'],
+ ['pilates','Aulas de pilates','Movimento e bem-estar para a comunidade.',['Preço social']],
+ ['bale','Balé infantil','Aulas para crianças, com disciplina e alegria.',['Preço social']],
+ ['olho','Exames de vista','Cuidado com a visão, sem custo.',['Gratuito']],
+ ['lei','Atendimento jurídico','Orientação para quem precisa de apoio legal.',['Gratuito']],
+ ['psico','Atendimento psicológico','Escuta e acolhimento com profissional, para crianças e adultos.',['Gratuito']],
+ ['bazar','Bazar solidário','Roupas e peças a preços bem acessíveis e doações para quem precisa.',['Gratuito','Preço social']],
+ ['tesoura','Curso de barbearia','Profissão e renda para quem quer começar.',['Gratuito']],
+ ['musica','Aulas de forró','Cultura, convivência e diversão.',['Gratuito']],
  ['mais','E muito mais','Novas ações surgem o tempo todo.']
 ];
+const EXTRA={
+ psico:'<div class="sub-at"><div class="sa"><div class="sa-t"><strong>Infantil</strong><span>De 3 a 17 anos</span></div><a class="more zap" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20atendimento%20psicol%C3%B3gico%20infantil." target="_blank" rel="noopener">Agendar</a></div>'
+  +'<div class="sa"><div class="sa-t"><strong>Adultos</strong></div><div data-aviso="Atendimento psicológico adulto"></div></div></div>',
+ bazar:'<div class="doar"><strong>Quer doar?</strong> Recebemos roupas e objetos em bom estado aqui no Instituto.<a class="more" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20doar%20roupas/itens%20para%20o%20Bazar%20Solid%C3%A1rio%20do%20Instituto%20Diney%20Moura.%20Como%20fa%C3%A7o%3F" target="_blank" rel="noopener">Quero doar</a></div>'
+};
 document.getElementById('lista').innerHTML=acoes.map(([k,t,d,p],i)=>{
  const c='var(--'+cores[i%4]+')';
- const pill=p?'<span class="pill free">'+p+'</span>':(k==='mais'?'':'<span class="pill">Gratuito ou preço social</span>');
- return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p>'+d+'</p>'+pill+(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'')+(AVISOS[t]?'<div data-aviso="'+AVISOS[t]+'"></div>':'')+'</div>';
+ const pill=p?'<div class="pills">'+p.map(x=>'<span class="pill '+(x==='Gratuito'?'free':'soc')+'">'+x+'</span>').join('')+'</div>':(k==='mais'?'':'<span class="pill">Gratuito ou preço social</span>');
+ return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p>'+d+'</p>'+pill+(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'')+(AVISOS[t]?'<div data-aviso="'+AVISOS[t]+'"></div>':'')+(EXTRA[k]||'')+'</div>';
 }).join('');
 const dj=document.getElementById('juridico');
 const abrir=()=>{if(!dj.open){dj.showModal();dj.scrollTop=0}};
@@ -549,10 +567,19 @@ if(AVISOS_URL){
  const da=document.getElementById('avisar'),f=document.getElementById('fa'),er=document.getElementById('fr'),bt=document.getElementById('fb');
  let servico='';
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const zapEsp=sv=>'https://wa.me/553193443778?text='+encodeURIComponent('Olá! Recebi o aviso da lista de espera e quero garantir minha vaga em: '+sv+'.');
  const zap=(sv,d)=>'https://wa.me/553193443778?text='+encodeURIComponent('Olá! Quero garantir minha vaga no '+sv.toLowerCase()+' do dia '+d.dataTexto+'.');
  const montar=agenda=>{
   document.querySelectorAll('[data-aviso]').forEach(el=>{
    const sv=el.dataset.aviso,d=(agenda||[]).find(a=>a.servico===sv);
+   if(ESPERA.includes(sv)){
+    el.innerHTML=d
+     ?'<div class="prox">Vagas abertas<strong>A partir de '+esc(d.dataTexto)+(d.horario?' · '+esc(d.horario):'')+'</strong>'+(d.obs?esc(d.obs):'')+'</div>'
+      +'<a class="more zap" href="'+zapEsp(sv)+'" target="_blank" rel="noopener">Garantir minha vaga</a>'
+     :'<div class="prox lot">Lotado no momento</div>'
+      +'<button class="more" type="button" data-avisar="'+esc(sv)+'" data-espera="1">Entrar na lista de espera</button>';
+    return;
+   }
    el.innerHTML=d
     ?'<div class="prox">Próxima data<strong>'+esc(d.dataTexto)+(d.horario?' · '+esc(d.horario):'')+'</strong>'+(d.obs?esc(d.obs):'')+'</div>'
      +'<a class="more zap" href="'+zap(sv,d)+'" target="_blank" rel="noopener">Garantir minha vaga</a>'
@@ -563,16 +590,23 @@ if(AVISOS_URL){
  };
  montar([]);
  fetch(AVISOS_URL+'?acao=agenda').then(r=>r.json()).then(j=>{if(j&&j.ok)montar(j.agenda)}).catch(()=>{});
- const abrirAv=(sv,tem)=>{
-  servico=sv;
+ let espera=false;
+ const abrirAv=(sv,tem,esp)=>{
+  servico=sv;espera=!!esp;
+  if(esp){
+   document.getElementById('at').textContent='Lista de espera';
+   document.getElementById('ad').textContent=(LOTADO[sv]||'As vagas estão preenchidas no momento.')+' Deixe seu contato e avisamos por e-mail assim que abrir uma vaga.';
+   f.hidden=false;document.getElementById('fok').hidden=true;er.textContent='';
+   da.showModal();da.scrollTop=0;return;
+  }
   document.getElementById('at').textContent=tem?'Avisar das próximas datas':'Quero ser avisado';
   document.getElementById('ad').textContent=(tem?'Quer saber das próximas datas de ':'Ainda não temos data marcada para ')+sv.toLowerCase()+(tem?'? Deixe seu contato e mandamos um e-mail sempre que sair uma nova.':'. Deixe seu contato e mandamos um e-mail assim que sair a próxima.');
   f.hidden=false;document.getElementById('fok').hidden=true;er.textContent='';
   da.showModal();da.scrollTop=0;
  };
- document.addEventListener('click',e=>{const b=e.target.closest('[data-avisar]');if(b)abrirAv(b.dataset.avisar,!!b.dataset.tem)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-avisar]');if(b)abrirAv(b.dataset.avisar,!!b.dataset.tem,!!b.dataset.espera)});
  da.addEventListener('click',e=>{if(e.target===da||e.target.closest('[data-fechar]'))da.close()});
- const msgs={nome:'Escreva seu nome.',email:'Confira o e-mail: parece que falta alguma coisa.',whatsapp:'Confira o WhatsApp: coloque o DDD e o número.',consentimento:'Marque a caixinha para aceitar receber os avisos.'};
+ const msgs={nome:'Escreva seu nome.',email:'Confira o e-mail: parece que falta alguma coisa.',whatsapp:'Confira o WhatsApp: coloque o DDD e o número.',consentimento:'Marque a caixinha para aceitar receber os avisos.',interesse:'Não conseguimos cadastrar agora. Tente de novo mais tarde ou fale com a gente no WhatsApp.'};
  f.addEventListener('submit',e=>{
   e.preventDefault();er.textContent='';
   const nome=f.nome.value.trim(),email=f.email.value.trim(),whatsapp=f.whatsapp.value.trim(),ok=document.getElementById('fc').checked;
@@ -584,7 +618,7 @@ if(AVISOS_URL){
    .then(r=>r.json()).then(j=>{
     if(!j.ok){er.textContent=msgs[j.erro]||'Não deu certo. Tente de novo.';return}
     f.reset();f.hidden=true;const o=document.getElementById('fok');o.hidden=false;
-    document.getElementById('okm').textContent=j.jaCadastrado?'Seu e-mail já estava na lista. Assim que sair a data, avisamos você.':'Você está na lista. Mandamos uma confirmação para o seu e-mail, e avisamos assim que sair a data.';
+    document.getElementById('okm').textContent=espera?(j.jaCadastrado?'Seu e-mail já estava na lista de espera. Assim que abrir uma vaga, avisamos você.':'Você está na lista de espera. Mandamos uma confirmação para o seu e-mail e avisamos assim que abrir uma vaga.'):j.jaCadastrado?'Seu e-mail já estava na lista. Assim que sair a data, avisamos você.':'Você está na lista. Mandamos uma confirmação para o seu e-mail, e avisamos assim que sair a data.';
     document.getElementById('okt').focus();
    })
    .catch(()=>{er.innerHTML='Não conseguimos enviar agora. Tente de novo ou <a href="https://wa.me/553193443778" target="_blank" rel="noopener" style="color:var(--b)">fale com a gente no WhatsApp</a>.'})

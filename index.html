@@ -527,7 +527,7 @@ dialog#acao .x{z-index:2}
    </div>
    <p class="obs">Não encontrou o seu caso na lista? Fale com a gente mesmo assim.</p>
    <div class="acts">
-    <a class="btn" href="https://w.app/institutodineymourajuridico" target="_blank" rel="noopener">
+    <a class="btn" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20um%20atendimento%20jur%C3%ADdico%20gratuito%20no%20Instituto%20Diney%20Moura." target="_blank" rel="noopener">
      <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
      Agendar atendimento jurídico</a>
     <button class="btn alt" type="button" data-close>Voltar ao site</button>
@@ -636,7 +636,7 @@ document.getElementById('lista').innerHTML=acoes.map(([k,t0,d0,p0,z0],i)=>{
  const t=x?x.t:t0,p=x?x.p:p0,zm=x?x.zap:z0;
  const d=x?tira(x.txt.filter(s=>!s.startsWith('<h3')&&!s.startsWith('<div')).join(' ')):d0;
  const saiba=x?'<a class="more" href="#'+x.id+'" data-acao="'+k+'">Saiba mais</a>':(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'');
- const zh=k==='lei'?'https://w.app/institutodineymourajuridico':(zm?ZAP+encodeURIComponent(zm):'');
+ const zh=k==='lei'?'https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20um%20atendimento%20jur%C3%ADdico%20gratuito%20no%20Instituto%20Diney%20Moura.':(zm?ZAP+encodeURIComponent(zm):'');
  const zb=zh?'<a class="wz" href="'+zh+'" target="_blank" rel="noopener" aria-label="Falar no WhatsApp sobre '+t.toLowerCase()+'">'+icZap+'</a>':'';
  const av=(x&&x.espera)&&k!=='psico'?'<div data-aviso="'+x.espera+'"></div>':(k==='olho'?'<div data-aviso="Exame de vista"></div>':'');
  return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p class="'+(k==='lei'?'dsc':'dsc cl')+'">'+d+'</p>'+pillsH(p)+(x&&x.card||'')+av+(EXTRA[k]||'')+'<div class="ca">'+saiba+zb+'</div></div>';

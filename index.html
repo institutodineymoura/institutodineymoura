@@ -271,6 +271,51 @@ dialog#inauguracao::backdrop{background:rgba(10,10,10,.6)}
 .prox.lot{background:#fde4e3;color:#a3201b}
 .doar{margin-top:14px;background:var(--surf);border-radius:14px;padding:12px;font-size:15px;color:var(--mut)}
 .doar strong{color:var(--ink)}.doar .more{margin-top:10px}
+
+/* cards das ações: texto resumido + Saiba mais + WhatsApp */
+#lista>.card{display:flex;flex-direction:column}
+#lista .dsc{margin:0}
+#lista .dsc.cl{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#lista .ca{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#lista .ca .more{margin-top:0}
+#lista [data-aviso]{margin-top:12px}
+.wz{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;text-decoration:none;box-shadow:0 4px 12px rgba(37,211,102,.3)}
+.wz svg{width:24px;height:24px}
+.wz:hover{background:#1ebe5a}
+.sts{margin-top:12px;display:grid;gap:8px}
+.st{background:var(--surf);border-radius:12px;padding:10px 12px}
+.st>span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.st1{display:flex;align-items:center;justify-content:space-between;gap:8px}.st1>span{margin:0!important}
+.st .emb{display:inline-block;white-space:nowrap;font-size:14px;font-weight:600;color:#7a5a00;background:#fff3c4;border-radius:8px;padding:6px 10px}
+.st [data-aviso]{margin-top:0!important}.st .prox{margin-top:0}
+dialog#acao{border:0;padding:0;border-radius:22px;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#acao::backdrop{background:rgba(10,10,10,.6)}
+.ad{position:relative}
+.ah{position:relative;height:170px;background:var(--c);overflow:hidden;display:grid;place-items:center}
+.ah::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.08))}
+.ah-pz{position:absolute;width:220px;right:-40px;bottom:-70px;fill:rgba(255,255,255,.22);transform:rotate(-18deg)}
+.ah-ic{position:relative;width:96px;height:96px;border-radius:26px;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.ah-ic svg{width:54px;height:54px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab{padding:clamp(20px,4vw,34px)}
+.ab .pills{margin:0 0 10px}
+.ab h2{margin:0 0 14px}
+.ab p{color:var(--mut);margin:0 0 12px;max-width:68ch}
+.ab p strong{color:var(--ink)}
+.ab h3{font-size:18px;margin:22px 0 8px}.ab h3 span{font-weight:400;color:var(--mut);font-size:15px}
+.ab .acts{margin-top:20px}
+.ab .btn svg{width:20px;height:20px}
+.btn.alt2{background:var(--b);color:#fff;border:0;font:inherit;font-weight:700;cursor:pointer}
+dialog#acao .x{z-index:2}
+
+.pz-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pz-c span{background:#fff8d6;border:1px solid #f2dc7a;border-radius:10px;padding:6px 10px;font-size:14px;color:#5c4500}
+.pz-c b{color:var(--ink);margin-left:4px}
+.precos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 16px;max-width:520px}
+.pc1{border-radius:16px;padding:16px;background:#fff8d6;border:2px solid var(--y);text-align:center}
+.pc1 small{display:block;font-size:14px;font-weight:700;color:#7a5a00}
+.pc1 b{display:block;font-size:clamp(30px,6vw,38px);line-height:1.1;margin:4px 0 2px;color:var(--ink)}
+.pc1 b span{font-size:.5em}
+.pc1 em{font-style:normal;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -321,8 +366,8 @@ dialog#inauguracao::backdrop{background:rgba(10,10,10,.6)}
  </div>
 </section>
 <div class="marq" aria-label="Nossas ações"><div class="marq-t">
- <span style="--c:var(--r)">Pilates</span><span style="--c:var(--y)">Balé infantil</span><span style="--c:var(--g)">Exames de vista gratuitos</span><span style="--c:var(--b)">Atendimento jurídico</span><span style="--c:var(--r)">Atendimento psicológico</span><span style="--c:var(--y)">Bazar solidário</span><span style="--c:var(--g)">Curso de barbearia</span><span style="--c:var(--b)">Aulas de forró</span>
- <span style="--c:var(--r)" aria-hidden="true">Pilates</span><span style="--c:var(--y)" aria-hidden="true">Balé infantil</span><span style="--c:var(--g)" aria-hidden="true">Exames de vista gratuitos</span><span style="--c:var(--b)" aria-hidden="true">Atendimento jurídico</span><span style="--c:var(--r)" aria-hidden="true">Atendimento psicológico</span><span style="--c:var(--y)" aria-hidden="true">Bazar solidário</span><span style="--c:var(--g)" aria-hidden="true">Curso de barbearia</span><span style="--c:var(--b)" aria-hidden="true">Aulas de forró</span>
+ <span style="--c:var(--r)">Pilates</span><span style="--c:var(--y)">Balé infantil</span><span style="--c:var(--g)">Exames de vista gratuitos</span><span style="--c:var(--b)">Atendimento jurídico</span><span style="--c:var(--r)">Atendimento psicológico</span><span style="--c:var(--y)">Varal solidário</span><span style="--c:var(--g)">Curso de barbearia</span><span style="--c:var(--b)">Aulas de forró</span>
+ <span style="--c:var(--r)" aria-hidden="true">Pilates</span><span style="--c:var(--y)" aria-hidden="true">Balé infantil</span><span style="--c:var(--g)" aria-hidden="true">Exames de vista gratuitos</span><span style="--c:var(--b)" aria-hidden="true">Atendimento jurídico</span><span style="--c:var(--r)" aria-hidden="true">Atendimento psicológico</span><span style="--c:var(--y)" aria-hidden="true">Varal solidário</span><span style="--c:var(--g)" aria-hidden="true">Curso de barbearia</span><span style="--c:var(--b)" aria-hidden="true">Aulas de forró</span>
 </div></div>
 
 <section id="informes"><div class="w"><h2>Informes</h2>
@@ -423,6 +468,13 @@ dialog#inauguracao::backdrop{background:rgba(10,10,10,.6)}
 </div>
   <p class="pi-l">R. José Ovídio Guerra, 260 – Cardoso, Belo Horizonte – MG</p>
   <div class="pi-a"><a class="btn cal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Inaugura%C3%A7%C3%A3o%20do%20Instituto%20Diney%20Moura&amp;dates=20261212%2F20261213&amp;details=Venha%20conhecer%20o%20espa%C3%A7o%2C%20a%20equipe%20e%20as%20a%C3%A7%C3%B5es%20do%20Instituto%20Diney%20Moura.%0AMais%20informa%C3%A7%C3%B5es%3A%20https%3A%2F%2Finstitutodineymoura.com.br&amp;location=R.%20Jos%C3%A9%20Ov%C3%ADdio%20Guerra%2C%20260%20-%20Cardoso%2C%20Belo%20Horizonte%20-%20MG%2C%2030626-660&amp;ctz=America%2FSao_Paulo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>Salvar na agenda</a><a class="btn alt" href="#informes" data-fechar>Saiba mais</a></div>
+ </div>
+</dialog>
+<dialog id="acao" aria-labelledby="act">
+ <div class="ad">
+  <button class="x" type="button" data-fa aria-label="Fechar">×</button>
+  <div class="ah"><svg class="ah-pz" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20L42 20C45 20 46 16 43 12C37 3 63 3 57 12C54 16 55 20 58 20L80 20L80 42C80 45 84 46 88 43C97 37 97 63 88 57C84 54 80 55 80 58L80 80L58 80C55 80 54 76 57 72C62 64 38 64 43 72C46 76 45 80 42 80L20 80L20 58C20 55 24 54 28 57C36 62 36 38 28 43C24 46 20 45 20 42Z"/></svg><div class="ah-ic"></div></div>
+  <div class="ab"></div>
  </div>
 </dialog>
 <dialog id="juridico" aria-labelledby="jt">
@@ -537,28 +589,93 @@ const AVISOS_URL='https://script.google.com/macros/s/AKfycby0QRjr7anqigrTmna95BR
 const AVISOS={'Exames de vista':'Exame de vista','Aulas de forró':'Aulas de forró'};
 /* serviços em que a lista é de espera (vaga), e não de data */
 const ESPERA=['Atendimento psicológico adulto','Aulas de forró'];
-const LOTADO={'Atendimento psicológico adulto':'O atendimento psicológico para adultos está lotado no momento.','Aulas de forró':'As aulas de forró estão lotadas no momento.'};
-const acoes=[
- ['pilates','Aulas de pilates','Movimento e bem-estar para a comunidade.',['Preço social']],
- ['bale','Balé infantil','Aulas para crianças, com disciplina e alegria.',['Preço social']],
- ['olho','Exames de vista','Cuidado com a visão, sem custo.',['Gratuito']],
- ['lei','Atendimento jurídico','Orientação para quem precisa de apoio legal.',['Gratuito']],
- ['psico','Atendimento psicológico','Escuta e acolhimento com profissional, para crianças e adultos.',['Gratuito']],
- ['bazar','Bazar solidário','Roupas e peças a preços bem acessíveis e doações para quem precisa.',['Gratuito','Preço social']],
- ['tesoura','Curso de barbearia','Profissão e renda para quem quer começar.',['Gratuito']],
- ['musica','Aulas de forró','Cultura, convivência e diversão.',['Gratuito']],
- ['mais','E muito mais','Novas ações surgem o tempo todo.']
-];
-const EXTRA={
- psico:'<div class="sub-at"><div class="sa"><div class="sa-t"><strong>Infantil</strong><span>De 3 a 17 anos</span></div><a class="more zap" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20atendimento%20psicol%C3%B3gico%20infantil." target="_blank" rel="noopener">Agendar</a></div>'
-  +'<div class="sa"><div class="sa-t"><strong>Adultos</strong></div><div data-aviso="Atendimento psicológico adulto"></div></div></div>',
- bazar:'<div class="doar"><strong>Quer doar?</strong> Recebemos roupas e objetos em bom estado aqui no Instituto.<a class="more" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20doar%20roupas/itens%20para%20o%20Bazar%20Solid%C3%A1rio%20do%20Instituto%20Diney%20Moura.%20Como%20fa%C3%A7o%3F" target="_blank" rel="noopener">Quero doar</a></div>'
+const LOTADO={'Atendimento psicológico adulto':'As vagas do atendimento psicológico para adultos estão esgotadas no momento.','Aulas de forró':'As vagas das aulas de forró estão esgotadas no momento.'};
+const ZAP='https://wa.me/553193443778?text=';
+const TX={
+ pilates:{id:'pilates',t:'Pilates',p:['Preço social'],zap:'Olá! Quero saber as turmas e os valores do Pilates do Instituto Diney Moura.',
+  txt:['Oferecemos aulas de Pilates Solo com acessórios, como bolas, bastões, faixas elásticas, halteres, anéis de Pilates e colchonetes. Uma atividade voltada à saúde, ao fortalecimento muscular, à flexibilidade e à qualidade de vida.','As aulas acontecem de segunda a sexta-feira, das 7h às 22h, com opções de turmas 1 ou 2 vezes por semana.','Consulte as turmas disponíveis e os valores em nossa recepção.']},
+ bale:{id:'bale-infantil',t:'Balé infantil',p:['Preço social'],zap:'Olá! Quero garantir uma vaga no balé infantil do Instituto Diney Moura para meu filho(a).',
+  card:'<div class="pz-c"><span>1x por semana <b>R$ 50</b></span><span>2x por semana <b>R$ 100</b></span></div>',
+  txt:['Oferecemos aulas de balé para crianças, divididas em duas faixas etárias: <strong>de 3 a 6 anos</strong> e <strong>de 7 a 10 anos</strong>.','As aulas trabalham coordenação motora, disciplina, musicalidade, expressão corporal e desenvolvimento artístico.',
+   '<div class="precos"><div class="pc1"><small>1 vez por semana</small><b>R$ 50<span>,00</span></b><em>por mês</em></div><div class="pc1"><small>2 vezes por semana</small><b>R$ 100<span>,00</span></b><em>por mês</em></div></div>',
+   '<strong>As vagas são limitadas!</strong> Garanta já a vaga do seu filho ou da sua filha pelo nosso WhatsApp.']},
+ olho:{id:'exame-de-vista',t:'Exame de vista',p:['Gratuito'],zap:'Olá! Quero saber a próxima data do exame de vista gratuito do Instituto Diney Moura.',
+  txt:['Realizamos ações gratuitas de exame de vista com equipamento computadorizado, proporcionando acesso à avaliação da saúde visual.','Durante as ações, contamos com a presença de uma ótica parceira, que oferece óculos com preços acessíveis, qualidade e garantia.','<strong>A compra dos óculos não é obrigatória!</strong> Caso não tenha interesse na compra, você poderá levar sua receita normalmente. Não retemos receitas.','As ações acontecem em datas alternadas, sempre divulgadas em nosso site e redes sociais.']},
+ psico:{id:'atendimento-psicologico',t:'Atendimento psicológico',p:['Gratuito'],zap:'Olá! Quero saber sobre o atendimento psicológico gratuito do Instituto Diney Moura.',
+  resumo:'Atendimento psicológico gratuito para crianças, adolescentes e adultos, com acolhimento, escuta e cuidado com a saúde emocional.',
+  txt:['<h3>Infantil e adolescente <span>(3 a 17 anos)</span></h3>','Em breve, abriremos inscrições para atendimento psicológico gratuito de crianças e adolescentes de 3 a 17 anos.','Os atendimentos serão realizados individualmente, proporcionando um espaço de acolhimento, escuta e atenção às necessidades emocionais de cada criança e adolescente.','Será necessário realizar um cadastro prévio para participar. Acompanhe nossas redes sociais e nosso site para saber quando as inscrições estarão abertas.','<h3>Adulto <span>(a partir de 18 anos)</span></h3>','Oferecemos atendimento psicológico gratuito para adultos a partir de 18 anos, com atividades em grupos organizados por temas e atendimentos individuais.','Nosso objetivo é promover o acolhimento, a escuta e o cuidado com a saúde emocional.','No momento, estamos com as vagas preenchidas. Assim que houver novas disponibilidades, divulgaremos em nossos canais oficiais.'],
+  espera:'Atendimento psicológico adulto'},
+ bazar:{id:'varal-solidario',t:'Varal solidário',p:['Gratuito'],zap:'Olá! Quero saber as próximas datas do Varal Solidário do Instituto Diney Moura e como posso doar.',
+  txt:['O Varal Solidário é uma iniciativa de compartilhamento e solidariedade, na qual você pode doar ou retirar gratuitamente roupas, calçados e acessórios.','As ações acontecem em datas alternadas, conforme nosso calendário de atividades.','Fique atento ao nosso site e às redes sociais para acompanhar as próximas datas e participar!']},
+ tesoura:{id:'curso-de-barbearia',t:'Curso de barbearia',p:['Gratuito'],zap:'Olá! Quero me inscrever no curso gratuito de barbearia do Instituto Diney Moura.',
+  txt:['Nosso curso gratuito de Barbearia oferece 60 horas de aulas presenciais, unindo aprendizado teórico e atividades práticas.','Disponibilizamos o empréstimo de todos os materiais necessários, apostilas de apoio e certificado de conclusão.','Formamos novas turmas todos os meses. Faça sua inscrição e aguarde nosso contato!']},
+ musica:{id:'forro',t:'Aulas de forró básico',p:['Gratuito'],zap:'Olá! Quero saber sobre as aulas gratuitas de forró básico do Instituto Diney Moura.',
+  txt:['Oferecemos aulas gratuitas de Forró Básico, proporcionando momentos de aprendizado, diversão, socialização e valorização da cultura popular.','As aulas são voltadas para iniciantes, permitindo que todos aprendam os passos básicos e desenvolvam suas habilidades na dança.','A participação é mediante inscrição prévia e disponibilidade de vagas.','No momento, estamos com as vagas esgotadas! Assim que abrirmos novas inscrições, divulgaremos em nosso site e redes sociais.'],
+  espera:'Aulas de forró'}
 };
-document.getElementById('lista').innerHTML=acoes.map(([k,t,d,p],i)=>{
- const c='var(--'+cores[i%4]+')';
- const pill=p?'<div class="pills">'+p.map(x=>'<span class="pill '+(x==='Gratuito'?'free':'soc')+'">'+x+'</span>').join('')+'</div>':(k==='mais'?'':'<span class="pill">Gratuito ou preço social</span>');
- return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p>'+d+'</p>'+pill+(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'')+(AVISOS[t]?'<div data-aviso="'+AVISOS[t]+'"></div>':'')+(EXTRA[k]||'')+'</div>';
+const acoes=[
+ ['pilates'],
+ ['bale'],
+ ['olho'],
+ ['lei','Atendimento jurídico','Oferecemos atendimento jurídico gratuito, realizado presencialmente, mediante agendamento prévio e conforme a disponibilidade de vagas. Os atendimentos acontecem às quartas-feiras e aos sábados. As vagas são limitadas. Faça sua inscrição!',['Gratuito']],
+ ['psico'],
+ ['bazar'],
+ ['tesoura'],
+ ['musica'],
+ ['mais','E muito mais','Novas ações surgem o tempo todo. Acompanhe nossos informes e redes sociais.',null,'Olá! Quero saber mais sobre as ações do Instituto Diney Moura.']
+];
+const icZap='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.8.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
+const pillsH=p=>p?'<div class="pills">'+p.map(x=>'<span class="pill '+(x==='Gratuito'?'free':'soc')+'">'+x+'</span>').join('')+'</div>':'';
+const tira=s=>s.replace(/<[^>]+>/g,'');
+const EXTRA={
+ psico:'<div class="sts"><div class="st st1"><span>Infantil · 3 a 17 anos</span><b class="emb">Em breve</b></div>'
+  +'<div class="st"><span>Adultos</span><div data-aviso="Atendimento psicológico adulto"></div></div></div>'
+};
+document.getElementById('lista').innerHTML=acoes.map(([k,t0,d0,p0,z0],i)=>{
+ const c='var(--'+cores[i%4]+')',x=TX[k];
+ const t=x?x.t:t0,p=x?x.p:p0,zm=x?x.zap:z0;
+ const d=x?tira(x.txt.filter(s=>!s.startsWith('<h3')&&!s.startsWith('<div')).join(' ')):d0;
+ const saiba=x?'<a class="more" href="#'+x.id+'" data-acao="'+k+'">Saiba mais</a>':(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'');
+ const zh=k==='lei'?'https://w.app/institutodineymourajuridico':(zm?ZAP+encodeURIComponent(zm):'');
+ const zb=zh?'<a class="wz" href="'+zh+'" target="_blank" rel="noopener" aria-label="Falar no WhatsApp sobre '+t.toLowerCase()+'">'+icZap+'</a>':'';
+ const av=(x&&x.espera)&&k!=='psico'?'<div data-aviso="'+x.espera+'"></div>':(k==='olho'?'<div data-aviso="Exame de vista"></div>':'');
+ return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p class="'+(k==='lei'?'dsc':'dsc cl')+'">'+d+'</p>'+pillsH(p)+(x&&x.card||'')+av+(EXTRA[k]||'')+'<div class="ca">'+saiba+zb+'</div></div>';
 }).join('');
+/* o resumo cresce até preencher o espaço livre do card */
+{
+ const L=document.getElementById('lista');
+ const ajusta=()=>{
+  const ps=[...L.querySelectorAll('.dsc.cl')];
+  ps.forEach(p=>p.style.webkitLineClamp='4');
+  if(getComputedStyle(L).gridTemplateColumns.split(' ').length<2)return;
+  ps.forEach(p=>{
+   const ca=p.parentElement.querySelector('.ca'),prev=ca.previousElementSibling;
+   const livre=ca.getBoundingClientRect().top+16-prev.getBoundingClientRect().bottom-16-12;
+   const lh=parseFloat(getComputedStyle(p).lineHeight)||25;
+   if(livre>lh)p.style.webkitLineClamp=String(4+Math.floor(livre/lh));
+  });
+ };
+ let t;const roA=new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(ajusta,60)});roA.observe(L);
+ if(document.fonts)document.fonts.ready.then(ajusta);ajusta();
+}
+/* janela "Saiba mais" das ações */
+{
+ const dA=document.getElementById('acao');
+ const porId={};Object.keys(TX).forEach(k=>porId[TX[k].id]=k);
+ const abreA=k=>{const x=TX[k],i=acoes.findIndex(a=>a[0]===k);
+  dA.style.setProperty('--c','var(--'+cores[i%4]+')');
+  dA.querySelector('.ah-ic').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg>';
+  dA.querySelector('.ab').innerHTML=pillsH(x.p)+'<h2 id="act">'+x.t+'</h2>'+x.txt.map(s=>/^<(h3|div)/.test(s)?s:'<p>'+s+'</p>').join('')
+   +'<div class="acts"><a class="btn" href="'+ZAP+encodeURIComponent(x.zap)+'" target="_blank" rel="noopener">'+icZap+' Falar no WhatsApp</a>'
+   +(x.espera?'<button class="btn alt2" type="button" data-avisar="'+x.espera+'" data-espera="1">Entrar na lista de espera</button>':'')
+   +'<button class="btn alt" type="button" data-fa>Voltar ao site</button></div>';
+  if(!dA.open)dA.showModal();dA.scrollTop=0;};
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-acao]');if(a){e.preventDefault();abreA(a.dataset.acao);try{history.replaceState(null,'','#'+TX[a.dataset.acao].id)}catch(_){}}});
+ dA.addEventListener('click',e=>{if(e.target===dA||e.target.closest('[data-fa]'))dA.close();else if(e.target.closest('[data-avisar]'))dA.close()});
+ dA.addEventListener('close',()=>{if(porId[location.hash.slice(1)]){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}});
+ const hashA=()=>{const k=porId[location.hash.slice(1)];if(k)abreA(k)};
+ window.addEventListener('hashchange',hashA);hashA();
+}
 const dj=document.getElementById('juridico');
 const abrir=()=>{if(!dj.open){dj.showModal();dj.scrollTop=0}};
 const fechar=()=>{if(dj.open)dj.close()};
@@ -580,7 +697,7 @@ if(AVISOS_URL){
     el.innerHTML=d
      ?'<div class="prox">Vagas abertas<strong>A partir de '+esc(d.dataTexto)+(d.horario?' · '+esc(d.horario):'')+'</strong>'+(d.obs?esc(d.obs):'')+'</div>'
       +'<a class="more zap" href="'+zapEsp(sv)+'" target="_blank" rel="noopener">Garantir minha vaga</a>'
-     :'<div class="prox lot">Lotado no momento</div>'
+     :'<div class="prox lot">Vagas esgotadas</div>'
       +'<button class="more" type="button" data-avisar="'+esc(sv)+'" data-espera="1">Entrar na lista de espera</button>';
     return;
    }

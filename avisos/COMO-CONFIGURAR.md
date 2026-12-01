@@ -63,3 +63,17 @@ Depois de colar um código novo que traga um serviço novo, rode também o menu 
 
 Cole o código novo, salve e vá em **Implantar → Gerenciar implantações → lápis (editar) → Versão: Nova versão → Implantar**.
 O endereço `/exec` continua o mesmo, então o site não precisa mudar.
+
+## Contador de visitas (uso interno)
+
+A aba **Visitas** mostra, dia a dia:
+
+| Coluna | O que conta |
+|---|---|
+| Visualizações | Toda vez que alguém abre o site (inclusive recarregando a página). |
+| Visitantes | Pessoas diferentes no dia (cada navegador conta uma vez por dia). |
+| No celular / No computador | Os visitantes do dia separados pelo aparelho. |
+
+- Para **não contar as suas próprias visitas**, abra uma vez em cada aparelho seu: `https://institutodineymoura.com.br/?naocontar`. Para voltar a contar: `?contar`.
+- Robôs de busca (Google etc.) não entram na conta.
+- A aba é criada sozinha na primeira visita, ou pelo menu **Instituto → Configurar planilha**.

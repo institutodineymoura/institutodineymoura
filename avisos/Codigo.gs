@@ -2,10 +2,11 @@
  * Instituto Diney Moura — Lista de avisos ("Quero ser avisado")
  *
  * Este script fica dentro de uma Planilha Google da conta
- * institutodineymoura@gmail.com e faz três coisas:
+ * institutodineymoura@gmail.com e faz quatro coisas:
  *   1. Recebe os cadastros feitos no site e guarda na aba "Interessados".
  *   2. Entrega ao site as datas publicadas na aba "Agenda".
  *   3. Quando uma data nova é publicada, manda e-mail para quem estava esperando.
+ *   4. Conta as visitas do site, dia a dia, na aba "Visitas".
  *
  * Passo a passo de instalação: veja o arquivo COMO-CONFIGURAR.md.
  */
@@ -25,6 +26,9 @@ const ABA_INTERESSADOS = 'Interessados';
 const COL_I = ['Cadastrado em', 'Nome', 'E-mail', 'WhatsApp', 'Interesse', 'Situação', 'Avisado em', 'Avisar no WhatsApp'];
 const ABA_AGENDA = 'Agenda';
 const COL_A = ['Serviço', 'Data', 'Horário', 'Local', 'Vagas', 'Observações', 'Publicar e avisar', 'Avisos enviados em', 'Pessoas avisadas'];
+
+const ABA_VISITAS = 'Visitas';
+const COL_V = ['Data', 'Visualizações', 'Visitantes', 'No celular', 'No computador'];
 
 const AGUARDANDO = 'Aguardando';
 const AVISADO = 'Avisado';
@@ -73,6 +77,12 @@ function configurar() {
   shA.setColumnWidth(4, 260);
   shA.setColumnWidth(6, 260);
 
+  const shV = ss.getSheetByName(ABA_VISITAS) || ss.insertSheet(ABA_VISITAS);
+  shV.getRange(1, 1, 1, COL_V.length).setValues([COL_V]).setFontWeight('bold').setBackground('#f6f3ec');
+  shV.setFrozenRows(1);
+  shV.getRange('A2:A').setNumberFormat('dd/MM/yyyy');
+  shV.setColumnWidths(1, COL_V.length, 130);
+
   const padrao = ss.getSheetByName('Página1') || ss.getSheetByName('Sheet1');
   if (padrao && ss.getSheets().length > 2 && padrao.getLastRow() === 0) ss.deleteSheet(padrao);
 
@@ -101,6 +111,9 @@ function doPost(e) {
   let d;
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (_) { return json_({ ok: false, erro: 'formato' }); }
+
+  // Contador de visitas do site
+  if (d.tipo === 'visita') { registrarVisita_(d); return json_({ ok: true }); }
 
   // Robôs preenchem o campo escondido "site"; pessoas não.
   if (d.site) return json_({ ok: true });
@@ -140,6 +153,45 @@ function doPost(e) {
     try { emailConfirmacao_(nome, email, interesse); } catch (err) { console.warn(err); }
   }
   return json_({ ok: true, jaCadastrado: !novo });
+}
+
+// =====================================================================
+// Contador de visitas (uma linha por dia na aba "Visitas")
+// =====================================================================
+function registrarVisita_(d) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    const ss = SpreadsheetApp.getActive();
+    let sh = ss.getSheetByName(ABA_VISITAS);
+    if (!sh) {
+      sh = ss.insertSheet(ABA_VISITAS);
+      sh.getRange(1, 1, 1, COL_V.length).setValues([COL_V]).setFontWeight('bold').setBackground('#f6f3ec');
+      sh.setFrozenRows(1);
+      sh.getRange('A2:A').setNumberFormat('dd/MM/yyyy');
+    }
+    const hoje = Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
+    const ultima = sh.getLastRow();
+    let linha = 0;
+    if (ultima >= 2) {
+      const v = sh.getRange(ultima, 1).getValue();
+      if (v instanceof Date && Utilities.formatDate(v, FUSO, 'yyyy-MM-dd') === hoje) linha = ultima;
+    }
+    if (!linha) {
+      const p = hoje.split('-');
+      sh.appendRow([new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])), 0, 0, 0, 0]);
+      linha = sh.getLastRow();
+    }
+    const c = sh.getRange(linha, 2, 1, 4).getValues()[0].map(n => Number(n) || 0);
+    c[0] += 1;                         // visualizações
+    if (d.novo === true) {
+      c[1] += 1;                       // visitantes (1 por navegador por dia)
+      if (d.movel === true) c[2] += 1; else c[3] += 1;
+    }
+    sh.getRange(linha, 2, 1, 4).setValues([c]);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // =====================================================================

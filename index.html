@@ -672,5 +672,25 @@ if(Date.now()<fimDia&&!visto&&!outro){
 }
 }
 </script>
+<script>
+{
+/* Contador de visitas (uso interno): grava na aba "Visitas" da planilha.
+   Para não contar as suas próprias visitas, abra uma vez o site com ?naocontar no endereço.
+   Para voltar a contar, abra com ?contar. */
+try{
+ const q=location.search;
+ if(/[?&]naocontar\b/.test(q))localStorage.setItem('idm-naocontar','1');
+ if(/[?&]contar\b/.test(q))localStorage.removeItem('idm-naocontar');
+}catch(_){}
+let fora=false;try{fora=localStorage.getItem('idm-naocontar')==='1'}catch(_){}
+const url='https://script.google.com/macros/s/AKfycby0QRjr7anqigrTmna95BR0lLaKhkSy4sbGfoyBSm6Lb-ONAQkCzoEHMSTlopj1qhfzTw/exec'; /* mesmo endereço da planilha de avisos */
+if(url&&!fora&&!/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)&&location.protocol.startsWith('http')){
+ const hoje=new Date().toISOString().slice(0,10);
+ let novo=true;try{novo=localStorage.getItem('idm-visita')!==hoje;localStorage.setItem('idm-visita',hoje)}catch(_){}
+ const movel=matchMedia('(max-width:820px)').matches||/Mobi|Android/i.test(navigator.userAgent);
+ fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({tipo:'visita',novo,movel})}).catch(()=>{});
+}
+}
+</script>
 </body>
 </html>

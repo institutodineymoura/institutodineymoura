@@ -329,6 +329,16 @@ dialog#acao .x{z-index:2}
 .pc1 b{display:block;font-size:clamp(30px,6vw,38px);line-height:1.1;margin:4px 0 2px;color:var(--ink)}
 .pc1 b span{font-size:.5em}
 .pc1 em{font-style:normal;font-size:13px;color:var(--mut)}
+
+.mini{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.mini li{font-size:13px;color:var(--mut);line-height:1.35;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:10px 12px}
+.mini b{display:block;font-size:17px;color:var(--c);filter:brightness(.85)}
+@media(max-width:600px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pixb{margin-top:12px;background:var(--surf);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.pixb small{flex-basis:100%;font-size:13px;color:var(--mut)}
+.pixb .pix{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.cp{border:0;background:var(--y);color:var(--ink);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;min-height:40px;cursor:pointer}
+.cp.ok{background:var(--g);color:#fff}
 </style>
 </head>
 <body>
@@ -410,10 +420,20 @@ dialog#acao .x{z-index:2}
 <p>Nosso objetivo é promover oportunidades, fortalecer famílias e melhorar a qualidade de vida da comunidade.</p>
 </div>
 <div class="grid">
- <div class="card" style="--c:var(--r)"><div class="num">[000]</div><h3>Pessoas atendidas</h3><p>Substituir pelo número real.</p></div>
- <div class="card" style="--c:var(--y)"><div class="num">[000]</div><h3>Ações realizadas</h3><p>Substituir pelo número real.</p></div>
- <div class="card" style="--c:var(--b)"><div class="num">[000]</div><h3>Voluntários ativos</h3><p>Substituir pelo número real.</p></div>
-</div></div></section>
+ <div class="card" style="--c:var(--r)"><div class="num">+2.900</div><h3>Pessoas atendidas</h3><p>Em exames de vista, aulas, cursos e atendimentos jurídicos e psicológicos.</p></div>
+ <div class="card" style="--c:var(--y)"><div class="num">+2.300</div><h3>Exames de vista</h3><p>Realizados gratuitamente, com equipamento computadorizado.</p></div>
+ <div class="card" style="--c:var(--b)"><div class="num">+100 mil</div><h3>Peças doadas</h3><p>Roupas e calçados doados para quem precisa.</p></div>
+</div>
+<ul class="mini" aria-label="Mais números do Instituto">
+ <li style="--c:var(--r)"><b>+2 toneladas</b> de alimentos doados</li>
+ <li style="--c:var(--y)"><b>+350</b> alunos no pilates</li>
+ <li style="--c:var(--g)"><b>+150</b> atendimentos jurídicos</li>
+ <li style="--c:var(--b)"><b>95</b> pessoas atendidas pela psicóloga</li>
+ <li style="--c:var(--r)"><b>+50</b> barbeiros formados</li>
+ <li style="--c:var(--y)"><b>+25</b> alunas no balé</li>
+ <li style="--c:var(--g)"><b>12</b> ruas de lazer realizadas</li>
+</ul>
+</div></section>
 
 <section id="acoes" style="background:var(--surf)"><div class="w"><h2>Nossas ações</h2>
 <p class="sub">Tudo o que o Instituto oferece à comunidade, de graça ou a preço social.</p>
@@ -421,7 +441,9 @@ dialog#acao .x{z-index:2}
 
 <section class="band" id="ajudar"><div class="w"><h2>Como você pode ajudar</h2><p class="sub">Três formas simples de fazer parte.</p>
 <div class="grid">
- <div class="card" style="--c:var(--y)"><h3>Doe via Pix</h3><p>Chave Pix: <span class="pix">[inserir chave]</span>. Todo valor vira ação.</p></div>
+ <div class="card" style="--c:var(--y)"><h3>Doe via Pix</h3><p>Todo valor vira ação.</p>
+  <div class="pixb"><small>Chave Pix (celular)</small><span class="pix" id="pixk">31985222946</span><button class="cp" type="button" id="pixc">Copiar chave</button>
+  <small class="pixn">Diney de Moura Flaviano · Mercado Pago</small></div></div>
  <div class="card" style="--c:var(--g)"><h3>Seja voluntário</h3><p>Fale com a equipe e escolha onde atuar.</p></div>
  <div class="card" style="--c:var(--r)"><h3>Doe itens para o bazar</h3><p>Roupas e objetos em bom estado viram recurso.</p></div>
 </div>
@@ -820,6 +842,17 @@ if(url&&!fora&&!/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)&&loc
  const movel=matchMedia('(max-width:820px)').matches||/Mobi|Android/i.test(navigator.userAgent);
  fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({tipo:'visita',novo,movel})}).catch(()=>{});
 }
+}
+</script>
+<script>
+{
+const b=document.getElementById('pixc'),k=document.getElementById('pixk');
+if(b&&k)b.addEventListener('click',()=>{
+ const v=k.textContent.trim();
+ const ok=()=>{b.textContent='Chave copiada!';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar chave';b.classList.remove('ok')},2500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok).catch(()=>{sel()})}else sel();
+ function sel(){const rg=document.createRange();rg.selectNodeContents(k);const s=getSelection();s.removeAllRanges();s.addRange(rg);b.textContent='Selecionada, copie com Ctrl+C'}
+});
 }
 </script>
 </body>

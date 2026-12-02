@@ -339,6 +339,42 @@ dialog#acao .x{z-index:2}
 .pixb .pix{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .cp{border:0;background:var(--y);color:var(--ink);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;min-height:40px;cursor:pointer}
 .cp.ok{background:var(--g);color:#fff}
+
+/* agendamento jurídico */
+.ag-btn{background:var(--g)!important;color:#fff!important}
+#lista .ag-btn{flex-basis:100%;justify-content:center}
+.no-ag .ag-btn{display:none!important}
+dialog#agendar{border:0;padding:0;border-radius:22px;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#agendar::backdrop{background:rgba(10,10,10,.6)}
+.agd{position:relative;padding:clamp(20px,4vw,32px)}
+.ag-top h2{margin:10px 0 6px}.ag-top p{color:var(--mut);margin:0 0 8px}
+#agf fieldset{border:0;padding:0;margin:18px 0 0}
+#agf legend{font-weight:800;font-size:17px;margin-bottom:10px;padding:0}
+.ag-dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ag-dia{flex:none;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font:inherit;cursor:pointer;text-align:center;min-width:86px;min-height:44px}
+.ag-dia small{display:block;font-size:12px;color:var(--mut)}.ag-dia b{display:block;font-size:18px}
+.ag-dia em{display:block;font-style:normal;font-size:12px;color:#1d7a62}
+.ag-dia[aria-pressed="true"]{border-color:var(--b);background:#eaf2fb}
+.ag-dia:disabled{opacity:.5;cursor:not-allowed}.ag-dia:disabled em{color:#a3201b}
+.ag-hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ag-h{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 0;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.ag-h[aria-pressed="true"]{border-color:var(--g);background:#e3f5ef;color:#14634f}
+.ag-h:disabled{background:var(--surf);color:#a6a6a6;text-decoration:line-through;cursor:not-allowed;font-weight:400}
+.ag-dica,.ag-load{color:var(--mut);margin:0}
+#agf label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+#agf input:not([type=checkbox]),#agf select,#agf textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfcac0;border-radius:10px;background:#fff;color:var(--ink)}
+#agf textarea{resize:vertical}
+.ag-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.ag-2{grid-template-columns:1fr}}
+.ag-ck{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;color:var(--mut)}
+.ag-ck input{margin-top:4px;width:20px;height:20px;flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ag-erro{color:#a3201b;font-weight:600;min-height:1.2em;margin:8px 0 0}
+#agenvia:disabled{opacity:.6;cursor:wait}
+.ag-ok{text-align:center;padding:10px 0}
+.ag-check{width:72px;height:72px;border-radius:50%;background:var(--g);color:#fff;font-size:40px;display:grid;place-items:center;margin:8px auto 12px}
+.ag-quando{font-size:20px;font-weight:800;color:var(--ink)!important}
+.ag-ok p{color:var(--mut)}.ag-ok .acts{justify-content:center}
 </style>
 </head>
 <body>
@@ -512,6 +548,41 @@ dialog#acao .x{z-index:2}
   <div class="ab"></div>
  </div>
 </dialog>
+<dialog id="agendar" aria-labelledby="agt">
+ <div class="agd">
+  <button class="x" type="button" data-agfecha aria-label="Fechar">×</button>
+  <div class="ag-top"><span class="pill free">Gratuito</span><h2 id="agt">Agendar atendimento jurídico</h2>
+   <p>Atendimento presencial no Instituto, às quartas e aos sábados. Escolha o dia e o horário e preencha seus dados.</p></div>
+  <form id="agf" novalidate>
+   <fieldset><legend>1. Escolha o dia</legend><div class="ag-dias" id="agdias"><p class="ag-load">Carregando horários…</p></div></fieldset>
+   <fieldset><legend>2. Escolha o horário</legend><div class="ag-hrs" id="aghrs"><p class="ag-dica">Escolha um dia primeiro.</p></div></fieldset>
+   <fieldset><legend>3. Seus dados</legend>
+    <label>Nome completo<input id="agnome" name="nome" autocomplete="name" required></label>
+    <div class="ag-2">
+     <label>Telefone (WhatsApp)<input id="agtel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(31) 99999-9999" required></label>
+     <label>Data de nascimento<input id="agnasc" name="nascimento" type="date" required></label>
+    </div>
+    <label>Assunto
+     <select id="agarea" name="area" required>
+      <option value="">Escolha…</option><option>Família</option><option>Trabalhista</option><option>INSS / Previdência</option><option>Consumidor</option><option>Cível / Moradia</option><option>Criminal</option><option>Outro</option>
+     </select></label>
+    <label>Conte brevemente o seu caso<textarea id="agdesc" name="descricao" rows="4" maxlength="1500" placeholder="Ex.: preciso de orientação sobre pensão alimentícia do meu filho." required></textarea></label>
+    <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="ag-ck"><input type="checkbox" id="agok" required> Concordo que o Instituto Diney Moura guarde esses dados para organizar o meu atendimento e entrar em contato comigo.</label>
+   </fieldset>
+   <p class="ag-erro" id="agerro" role="alert"></p>
+   <div class="acts"><button class="btn" type="submit" id="agenvia">Confirmar agendamento</button><button class="btn alt" type="button" data-agfecha>Cancelar</button></div>
+  </form>
+  <div class="ag-ok" id="agok2" hidden>
+   <div class="ag-check" aria-hidden="true">✓</div>
+   <h2>Agendado!</h2>
+   <p class="ag-quando" id="agquando"></p>
+   <p>Atendimento presencial no Instituto Diney Moura:<br><strong>R. José Ovídio Guerra, 260 – Cardoso, Belo Horizonte – MG</strong></p>
+   <p>Leve um documento com foto e, se tiver, os papéis relacionados ao seu caso. Se não puder ir, avise pelo WhatsApp para liberarmos o horário.</p>
+   <div class="acts"><a class="btn" id="agcal" target="_blank" rel="noopener">Salvar na agenda</a><button class="btn alt" type="button" data-agfecha>Fechar</button></div>
+  </div>
+ </div>
+</dialog>
 <dialog id="juridico" aria-labelledby="jt">
  <div class="dj">
   <button class="x" type="button" data-close aria-label="Fechar">×</button>
@@ -562,9 +633,10 @@ dialog#acao .x{z-index:2}
    </div>
    <p class="obs">Não encontrou o seu caso na lista? Fale com a gente mesmo assim.</p>
    <div class="acts">
+    <a class="btn ag-btn" href="#agendar-juridico" data-agendar>Agendar pelo site</a>
     <a class="btn" href="https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20um%20atendimento%20jur%C3%ADdico%20gratuito%20no%20Instituto%20Diney%20Moura." target="_blank" rel="noopener">
      <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
-     Agendar atendimento jurídico</a>
+     Agendar pelo WhatsApp</a>
     <button class="btn alt" type="button" data-close>Voltar ao site</button>
    </div>
   </div>
@@ -670,11 +742,12 @@ document.getElementById('lista').innerHTML=acoes.map(([k,t0,d0,p0,z0],i)=>{
  const c='var(--'+cores[i%4]+')',x=TX[k];
  const t=x?x.t:t0,p=x?x.p:p0,zm=x?x.zap:z0;
  const d=x?tira(x.txt.filter(s=>!s.startsWith('<h3')&&!s.startsWith('<div')).join(' ')):d0;
+ const agj=k==='lei'?'<a class="more ag-btn" href="#agendar-juridico" data-agendar>Agendar horário</a>':'';
  const saiba=x?'<a class="more" href="#'+x.id+'" data-acao="'+k+'">Saiba mais</a>':(k==='lei'?'<a class="more" href="#atendimento-juridico" data-open="juridico">Saiba mais</a>':'');
  const zh=k==='lei'?'https://wa.me/553193443778?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20um%20atendimento%20jur%C3%ADdico%20gratuito%20no%20Instituto%20Diney%20Moura.':(zm?ZAP+encodeURIComponent(zm):'');
  const zb=zh?'<a class="wz" href="'+zh+'" target="_blank" rel="noopener" aria-label="Falar no WhatsApp sobre '+t.toLowerCase()+'">'+icZap+'</a>':'';
  const av=(x&&x.espera)&&k!=='psico'?'<div data-aviso="'+x.espera+'"></div>':(k==='olho'?'<div data-aviso="Exame de vista"></div>':'');
- return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p class="'+(k==='lei'?'dsc':'dsc cl')+'">'+d+'</p>'+pillsH(p)+(x&&x.card||'')+av+(EXTRA[k]||'')+'<div class="ca">'+saiba+zb+'</div></div>';
+ return '<div class="card" style="--c:'+c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[k]+'</svg></div><h3>'+t+'</h3><p class="'+(k==='lei'?'dsc':'dsc cl')+'">'+d+'</p>'+pillsH(p)+(x&&x.card||'')+av+(EXTRA[k]||'')+'<div class="ca">'+agj+saiba+zb+'</div></div>';
 }).join('');
 /* o resumo cresce até preencher o espaço livre do card */
 {
@@ -853,6 +926,82 @@ if(b&&k)b.addEventListener('click',()=>{
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok).catch(()=>{sel()})}else sel();
  function sel(){const rg=document.createRange();rg.selectNodeContents(k);const s=getSelection();s.removeAllRanges();s.addRange(rg);b.textContent='Selecionada, copie com Ctrl+C'}
 });
+}
+</script>
+<script>
+{
+/* Agendamento jurídico: lê os horários da planilha "Agendamentos jurídicos" e grava o agendamento. */
+const JURIDICO_URL='https://script.google.com/macros/s/AKfycbyr5OFqW2b--q0NE5sP0zpv11riKiD5ivMHqr9LYdElYtqom3sZMx9e0enBVNoimylk/exec';
+const dA=document.getElementById('agendar');
+if(!JURIDICO_URL)document.documentElement.classList.add('no-ag');
+if(dA&&JURIDICO_URL){
+ const $=id=>document.getElementById(id);
+ const f=$('agf'),boxD=$('agdias'),boxH=$('aghrs'),er=$('agerro'),bt=$('agenvia');
+ let dias=[],dSel=null,hSel=null;
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const curto=r=>{const p=r.split(', ');return{sem:p[0].replace('-feira',''),dia:p[1]||''}};
+ const desenhaD=()=>{
+  if(!dias.length){boxD.innerHTML='<p class="ag-dica">No momento não há horários disponíveis. Fale com a gente pelo WhatsApp.</p>';boxH.innerHTML='';return}
+  boxD.innerHTML=dias.map((d,i)=>{const n=d.horarios.filter(h=>h.livre).length,c=curto(d.rotulo);
+   return '<button type="button" class="ag-dia" data-i="'+i+'" aria-pressed="'+(dSel===i)+'"'+(n?'':' disabled')+'><small>'+esc(c.sem)+'</small><b>'+esc(c.dia.replace(/ de .*/,''))+'</b><small>'+esc(c.dia.replace(/^\d+ de /,'').slice(0,3))+'</small><em>'+(n?n+(n>1?' livres':' livre'):'Esgotado')+'</em></button>'}).join('');
+ };
+ const desenhaH=()=>{
+  if(dSel===null){boxH.innerHTML='<p class="ag-dica">Escolha um dia primeiro.</p>';return}
+  boxH.innerHTML=dias[dSel].horarios.map(h=>'<button type="button" class="ag-h" data-h="'+h.h+'" aria-pressed="'+(hSel===h.h)+'"'+(h.livre?'':' disabled aria-label="'+h.h+' indisponível"')+'>'+h.h.replace(':','h')+'</button>').join('');
+ };
+ const carrega=async()=>{
+  boxD.innerHTML='<p class="ag-load">Carregando horários…</p>';boxH.innerHTML='';
+  try{const r=await fetch(JURIDICO_URL);const j=await r.json();dias=j.dias||[]}
+  catch(_){boxD.innerHTML='<p class="ag-dica">Não conseguimos carregar os horários agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp.</p>';return}
+  if(dSel!==null&&!(dias[dSel]&&dias[dSel].horarios.some(h=>h.livre))){dSel=null;hSel=null}
+  if(dSel===null){const i=dias.findIndex(d=>d.horarios.some(h=>h.livre));dSel=i<0?null:i}
+  desenhaD();desenhaH();
+ };
+ const abrir=()=>{
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d!==dA)d.close()});
+  f.hidden=false;$('agok2').hidden=true;er.textContent='';
+  if(!dA.open)dA.showModal();dA.scrollTop=0;carrega();
+ };
+ const fechar=()=>{if(dA.open)dA.close()};
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-agendar]');if(a){e.preventDefault();abrir();try{history.replaceState(null,'','#agendar-juridico')}catch(_){}}});
+ dA.addEventListener('click',e=>{
+  if(e.target===dA||e.target.closest('[data-agfecha]')){fechar();return}
+  const b=e.target.closest('.ag-dia');if(b&&!b.disabled){dSel=Number(b.dataset.i);hSel=null;desenhaD();desenhaH();return}
+  const h=e.target.closest('.ag-h');if(h&&!h.disabled){hSel=h.dataset.h;desenhaH();er.textContent=''}
+ });
+ dA.addEventListener('close',()=>{if(location.hash==='#agendar-juridico'){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}});
+ const msgs={nome:'Digite seu nome completo (nome e sobrenome).',telefone:'Confira o telefone com DDD.',nascimento:'Confira a data de nascimento.',area:'Escolha o assunto.',descricao:'Conte brevemente o seu caso.',consentimento:'Marque a caixinha para concordar com o uso dos dados.',ocupado:'Esse horário acabou de ser reservado por outra pessoa. Escolha outro, por favor.',horario:'Esse horário não está mais disponível. Escolha outro, por favor.'};
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();er.textContent='';
+  if(dSel===null||!hSel){er.textContent='Escolha o dia e o horário.';return}
+  const d={nome:$('agnome').value,telefone:$('agtel').value,nascimento:$('agnasc').value,area:$('agarea').value,descricao:$('agdesc').value,consentimento:$('agok').checked,site:f.site.value,data:dias[dSel].data,horario:hSel};
+  const tel=d.telefone.replace(/\D/g,'');
+  if(d.nome.trim().split(/\s+/).length<2){er.textContent=msgs.nome;return}
+  if(tel.length<10){er.textContent=msgs.telefone;return}
+  if(!d.nascimento){er.textContent=msgs.nascimento;return}
+  if(!d.area){er.textContent=msgs.area;return}
+  if(d.descricao.trim().length<5){er.textContent=msgs.descricao;return}
+  if(!d.consentimento){er.textContent=msgs.consentimento;return}
+  bt.disabled=true;bt.textContent='Enviando…';
+  try{
+   const r=await fetch(JURIDICO_URL,{method:'POST',body:JSON.stringify(d)});const j=await r.json();
+   if(j.ok){
+    $('agquando').textContent=(j.rotulo||dias[dSel].rotulo)+', às '+(j.horario||hSel).replace(':','h');
+    const ini=(j.data||d.data).replace(/-/g,'')+'T'+(j.horario||hSel).replace(':','')+'00';
+    const fimD=new Date((j.data||d.data)+'T'+(j.horario||hSel)+':00');fimD.setMinutes(fimD.getMinutes()+20);
+    const p2=n=>String(n).padStart(2,'0');const fim=(j.data||d.data).replace(/-/g,'')+'T'+p2(fimD.getHours())+p2(fimD.getMinutes())+'00';
+    $('agcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Atendimento jurídico – Instituto Diney Moura')+'&dates='+ini+'/'+fim+'&ctz=America/Sao_Paulo&location='+encodeURIComponent('R. José Ovídio Guerra, 260 - Cardoso, Belo Horizonte - MG')+'&details='+encodeURIComponent('Leve um documento com foto e os papéis do seu caso.');
+    f.reset();f.hidden=true;$('agok2').hidden=false;dA.scrollTop=0;dSel=null;hSel=null;
+   }else{
+    er.textContent=msgs[j.erro]||'Não conseguimos agendar agora. Tente de novo ou fale com a gente pelo WhatsApp.';
+    if(j.dias){dias=j.dias;hSel=null;desenhaD();desenhaH()}
+   }
+  }catch(_){er.textContent='Sem conexão com o sistema de agendamento. Tente de novo em instantes.'}
+  bt.disabled=false;bt.textContent='Confirmar agendamento';
+ });
+ if(location.hash==='#agendar-juridico')abrir();
+ window.addEventListener('hashchange',()=>{if(location.hash==='#agendar-juridico')abrir()});
+}
 }
 </script>
 </body>

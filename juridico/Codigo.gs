@@ -58,7 +58,8 @@ function configurar() {
   sh.getRange('B2:B').setNumberFormat('dd/MM/yyyy')
     .setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false)
       .setHelpText('Digite a data do atendimento, ex.: 06/12/2026').build());
-  sh.getRange('C2:C').setFormula('=IF(B2="";"";PROPER(TEXT(B2;"dddd")))').setFontColor('#666666');
+  arrumarLinhas_(sh);
+  sh.getRange('C2:C').setFontColor('#666666');
   sh.getRange('D2:D').setNumberFormat('@')
     .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(todosHorarios_(), true).setAllowInvalid(false).build());
   sh.getRange('F2:F').setNumberFormat('@');
@@ -148,9 +149,10 @@ function doPost(e) {
 
     const sh = SpreadsheetApp.getActive().getSheetByName(ABA_AG);
     const dt = paraData_(data);
-    sh.appendRow([new Date(), dt, '', "'" + hora, nome, "'" + formatarTel_(tel), dn, area, desc, 'Site', 'Agendado', '']);
-    const r = sh.getLastRow();
-    sh.getRange(r, 3).setFormula('=IF(B' + r + '="";"";PROPER(TEXT(B' + r + ';"dddd")))');
+    const r = proximaLinha_(sh);
+    sh.getRange(r, 4).setNumberFormat('@');
+    sh.getRange(r, 6).setNumberFormat('@');
+    sh.getRange(r, 1, 1, COL.length).setValues([[new Date(), dt, DIAS_SEMANA[dt.getDay()], hora, nome, formatarTel_(tel), dn, area, desc, 'Site', 'Agendado', '']]);
     SpreadsheetApp.flush();
 
     try { emailNovo_(nome, tel, dn, area, desc, dia.rotulo, hora); } catch (err) { console.log('e-mail: ' + err); }
@@ -158,6 +160,52 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Primeira linha vazia da aba (olha Data, Horário e Nome; ignora a coluna Dia). */
+function proximaLinha_(sh) {
+  const n = sh.getLastRow();
+  if (n < 2) return 2;
+  const v = sh.getRange(2, 1, n - 1, COL.length).getValues();
+  for (let i = v.length - 1; i >= 0; i--) {
+    const l = v[i];
+    if ([0, 1, 3, 4, 5].some(c => String(l[c]).trim() !== '')) return i + 3;
+  }
+  return 2;
+}
+
+/** Tira as fórmulas antigas da coluna Dia, sobe as linhas preenchidas e escreve o dia da semana. */
+function arrumarLinhas_(sh) {
+  const n = sh.getLastRow();
+  if (n < 2) return;
+  const rg = sh.getRange(2, 1, n - 1, COL.length);
+  const linhas = rg.getValues().filter(l => [0, 1, 3, 4, 5].some(c => String(l[c]).trim() !== ''));
+  rg.clearContent();
+  if (!linhas.length) return;
+  linhas.forEach(l => {
+    const d = l[1] instanceof Date ? l[1] : paraData_(l[1]);
+    l[2] = d ? DIAS_SEMANA[d.getDay()] : '';
+    l[3] = normHora_(l[3]) || l[3];
+  });
+  sh.getRange(2, 4, linhas.length, 1).setNumberFormat('@');
+  sh.getRange(2, 6, linhas.length, 1).setNumberFormat('@');
+  sh.getRange(2, 1, linhas.length, COL.length).setValues(linhas);
+}
+
+/** Quando a equipe digita a Data na aba Agendamentos, preenche o Dia sozinho. */
+function onEdit(e) {
+  try {
+    const sh = e.range.getSheet();
+    if (sh.getName() !== ABA_AG || e.range.getRow() < 2) return;
+    const c1 = e.range.getColumn(), c2 = c1 + e.range.getNumColumns() - 1;
+    if (c1 > 2 || c2 < 2) return;
+    const r1 = e.range.getRow(), n = e.range.getNumRows();
+    const datas = sh.getRange(r1, 2, n, 1).getValues();
+    sh.getRange(r1, 3, n, 1).setValues(datas.map(([d]) => {
+      const x = d instanceof Date ? d : paraData_(d);
+      return [x ? DIAS_SEMANA[x.getDay()] : ''];
+    }));
+  } catch (err) { console.log(err); }
 }
 
 // =====================================================================

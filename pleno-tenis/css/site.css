@@ -489,12 +489,15 @@ html:not(.js) .so-js, html:not(.js) .ficha :is(fieldset, .campo, input) { displa
 .regua li { display: grid; grid-template-columns: 5.4em 1fr; align-items: center; min-height: 46px; }
 .regua span { font-weight: 600; }
 .regua i { position: relative; height: 100%; min-height: 46px; font-style: normal; border-left: 2px solid rgb(8 17 16 / .3); }
-.regua i::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgb(8 17 16 / .3); }
+.regua i::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgb(8 17 16 / .3); transform-origin: 0 50%; }
 .regua b { position: absolute; top: 6px; bottom: 6px; left: var(--de); width: var(--w); background: var(--branco); transform-origin: 0 50%; }
 .regua em { position: absolute; top: 50%; left: calc(var(--de) + 12px); transform: translateY(-50%); font-style: normal; font-stretch: 75%; font-weight: 750; font-size: 1.125rem; line-height: 1; white-space: nowrap; z-index: 1; }
 @media (max-width: 620px) { .regua .curto em { left: calc(var(--de) + var(--w)); padding: 4px 9px; background: var(--turquesa); } }
-.js [data-pinta] .regua b { transform: scaleX(0); } .js .pintou .regua b { transform: none; transition: transform .6s cubic-bezier(.6, 0, .2, 1); transition-delay: calc(var(--n, 0) * 55ms); }
+/* a linha entra junto com a barra: assim ela nunca risca o horário escrito */
+.js [data-pinta] .regua b, .js [data-pinta] .regua i::before { transform: scaleX(0); }
+.js .pintou .regua b, .js .pintou .regua i::before { transform: none; transition: transform .6s cubic-bezier(.6, 0, .2, 1); transition-delay: calc(var(--n, 0) * 55ms); }
 .regua .hoje span { font-weight: 850; } .regua .hoje b { background: var(--preto); } .regua .hoje em { color: var(--branco); }
+.js [data-pinta]:not(.pintou) .regua .hoje em { color: var(--preto); } .js .pintou .regua .hoje em { transition: color .3s calc(var(--n, 0) * 55ms); }
 @media (max-width: 620px) { .regua .hoje.curto em { color: var(--preto); } }
 .agora { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 3px solid var(--preto); background: var(--branco); z-index: 2; }
 .horas__nota { margin-top: 18px; }

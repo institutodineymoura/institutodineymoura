@@ -15,6 +15,9 @@ Quem cuida do site é o Davi (conta GitHub `davisouzalopes`), amigo do Diney. Co
 
 - `index.html`: o site inteiro num arquivo só. CSS e JS ficam embutidos, e o logo e a foto do topo vão em base64.
   - Textos das ações: objeto `TX` no script (Saiba mais de cada ação, mensagens de WhatsApp, preços do balé).
+  - Desenhos das ações: objeto `ARTE` no script (nove cenas em SVG, 400 x 220, usadas nos cards e no topo das janelas). As miniaturas das peças do topo são os símbolos `m-pilates`, `m-bale`… no `<svg class="defs">`.
+  - Peças do topo (`.h-pcs`): cada ação é uma peça que abre a mesma janela do "Saiba mais". Ação nova = peça nova aqui, entrada em `acoes`/`TX` e cena em `ARTE`.
+  - Fachada do Instituto no fim da página: `<svg class="rua">`, desenhada a partir das fotos do Instagram.
   - Listas de avisos e de espera: `AVISOS_URL`, `AVISOS`, `ESPERA` e `LOTADO`.
   - Agendamento jurídico: `JURIDICO_URL` e `dialog#agendar`.
   - Contador de visitas: script no fim que manda `{tipo:'visita'}` para a planilha de avisos (`?naocontar` / `?contar`).
@@ -28,9 +31,14 @@ Para atualizar um script: colar o código → Implantar → Gerenciar implantaç
 
 ## Identidade visual
 
-- Cores do logo (peças de quebra-cabeça): vermelho `#e3342f`, amarelo `#f2c500`, verde-água `#3fb39a`, azul `#2f78c8`. Fundo claro `#f6f3ec`.
-- Fonte: Open Sans. Peças de quebra-cabeça animadas no topo (o formato é o do logo; o Davi pediu que pareçam peças de verdade).
-- Etiquetas: **Gratuito** (verde) e **Preço social** (amarelo).
+- Cores do logo (peças de quebra-cabeça): vermelho `#e3342f`, amarelo `#f2c500`, verde-água `#3fb39a`, azul `#2f78c8`. Preto `#141414`, fundo claro `#f6f3ec`. As cores entram em áreas cheias: "Quem somos" azul, "Como ajudar" amarelo, contato céu azul-claro.
+- O quebra-cabeça é a estrutura do site, sempre com a mesma peça (`#pc`: aba em cima e à direita, encaixe embaixo e à esquerda): topo, cards das ações, passagem entre as seções e botões do topo. O Davi pediu que pareçam peças de verdade.
+- Fonte: Open Sans. Títulos misturam fina (300) e extra forte (800), como no logo ("INSTITUTO" fino, "DINEY Moura" forte).
+- Os números do "Quem somos" imitam uma tabela de exame de vista (do maior para o menor, com as faixas verde e vermelha).
+- Botões: preto = ação principal, contorno = secundária, verde do WhatsApp só para WhatsApp. Letra branca só sobre vermelho, azul ou preto; sobre amarelo e verde-água, letra preta.
+- Etiquetas: **Gratuito** e **Preço social**, brancas sobre o desenho do card.
+- Desenhos se mexem ao passar o mouse (no celular, quando o card aparece) e ficam parados para quem pede menos movimento no aparelho.
+- Não usar cruz vermelha em desenhos (símbolo protegido da Cruz Vermelha).
 
 ## Conteúdo atual
 

@@ -21,7 +21,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/cena/r-0.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="preload" as="image" href="img/cena/p-0.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/cena/t-0.webp" media="(min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5)" fetchpriority="high">
+<link rel="preload" as="image" href="img/cena/p-0.webp" media="not all and (max-aspect-ratio: 8/5)" fetchpriority="high">
 <link rel="stylesheet" href="css/site.css">
 <script>
 // decide antes de desenhar: com movimento e placa de vídeo, a partida roda em 3D; sem isso, vira uma sequência de quadros
@@ -94,6 +95,7 @@
     <div class="palco__cena">
       <picture>
         <source media="(max-aspect-ratio: 1/1)" srcset="img/cena/r-0.webp">
+        <source media="(max-aspect-ratio: 8/5)" srcset="img/cena/t-0.webp">
         <img class="palco__foto" src="img/cena/p-0.webp" width="1600" height="900" fetchpriority="high" alt="Ilustração em 3D da quadra coberta da Pleno. Do outro lado da rede, no lugar do adversário, há um sofá cinza debaixo de uma nuvem de chuva, com um despertador, um halter e uma raquete encostada.">
       </picture>
       <canvas class="palco__3d" aria-hidden="true"></canvas>
@@ -152,7 +154,7 @@
           <p class="desculpa">“Amanhã eu começo.”</p>
           <button class="saque" type="button" id="sacar"><i aria-hidden="true"></i><span>Match point. Toque para sacar.</span></button>
           <div class="resposta">
-            <p class="juiz">Game, set e partida. Você virou o jogo.</p>
+            <p class="juiz">Game, set e partida. <br>Você virou o jogo.</p>
             <h3>Amanhã que horas?</h3>
             <div class="amanha" id="amanha"></div>
           </div>

@@ -46,7 +46,7 @@ Só é preciso para mudar a quadra, o sofá, as câmeras ou a luz.
 
 - **Câmeras, animação e efeitos:** `src/3d/quadra.js`. Depois, em `src/3d`: `npm install` e `npm run construir`, que gera `js/quadra3d.js`.
 - **Modelo e luz:** `src/3d/modelo` (Python com `bpy`, `numpy`, `scipy` e `pillow`). `python bake.py --full` calcula a luz, `python pack.py` gera `3d/quadra.bin` e `3d/luz.webp`, e `python maquete.py --final` desenha `maquete.png`, que vira `img/maquete.webp` e `img/maquete-900.webp`.
-- As imagens paradas em `img/cena/` são fotos da própria cena. Se o 3D mudar, elas precisam ser refeitas.
+- **Imagens paradas de `img/cena/`:** são fotos da própria cena. Se o 3D mudar, refaça com `npx playwright install chromium` (uma vez) e `npm run fotos`.
 
 ## Créditos
 

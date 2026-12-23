@@ -185,7 +185,9 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
     cP.x += E.pxS * .32; cP.y += E.pyS * -.16;
     if (E.treme > .001) { cP.x += Math.sin(U.uTempo.value * 71) * E.treme * .05; cP.y += Math.sin(U.uTempo.value * 83) * E.treme * .06; }
     cam.position.copy(cP); cam.lookAt(cO); cam.fov = retrato ? mix(a.r, b.r, t) : mix(a.f, b.f, t);
-    const dx = retrato ? 0 : mix(a.x, b.x, t) * clamp((W / HH - 1) / .6), dy = retrato ? mix(a.y, b.y, t) : .02;
+    // tela deitada mais quadrada que 16:10 (iPad): abre o quadro para manter a largura da cena e o sofá não passar por trás do texto
+    if (!retrato && W / HH < 1.6) cam.fov = Math.atan(Math.tan(cam.fov * Math.PI / 360) * 1.6 * HH / W) * 360 / Math.PI;
+    const dx = retrato ? 0 : mix(a.x, b.x, t), dy = retrato ? mix(a.y, b.y, t) : .02;
     cam.setViewOffset(W, HH, -dx * W, -dy * HH, W, HH); cam.updateProjectionMatrix();
     E.luzG.lerpVectors(LUZ[i], LUZ[i + 1], t);
   }
@@ -266,7 +268,7 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
     idle.m.position.set(x, y, z); idle.m.scale.setScalar(k); idle.m.rotation.set(T * 1.7, T * .9, .4); idle.som.position.set(x, .009, z); idle.som.scale.setScalar(mix(.34, .7, y)); idle.som.material.uniforms.uA.value = mix(.6, .2, y) * k;
   }
   function tamanho(forca) {
-    const r = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (!forca && w === W && h === HH) return; W = w; HH = h; retrato = W / HH < 1; gl.setSize(W, HH, false); cam.aspect = W / HH; cena.halo.material.uniforms.uPx.value = HH * gl.getPixelRatio(); poeCamera(E.progS);
+    const r = canvas.parentElement.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (!forca && w === W && h === HH) return; W = w; HH = h; retrato = matchMedia('(max-aspect-ratio: 1/1)').matches; gl.setSize(W, HH, false); cam.aspect = W / HH; cena.halo.material.uniforms.uPx.value = HH * gl.getPixelRatio(); poeCamera(E.progS);
   }
   const vA = V(0, 0, 0);
   function naTela(x, y, z) { vA.set(x, y, z).project(cam); return [(vA.x * .5 + .5) * W, (.5 - vA.y * .5) * HH]; }

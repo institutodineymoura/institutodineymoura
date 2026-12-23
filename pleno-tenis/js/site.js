@@ -154,6 +154,7 @@
 
   /* ============ a partida: você x sofá ============
      O sofá começa ganhando de 40 a 0. Cada desculpa respondida é um ponto seu. */
+  const CONVITE = 'O sofá está ganhando de 40\u00a0a\u00a00. Role para virar o jogo.';
   const PLACAR = [['0', '40'], ['15', '40'], ['30', '40'], ['40', '40'], ['AD', '40'], ['Game', '40']];
   const ptVoce = $('#pt-voce'), ptSofa = $('#pt-sofa'), pontos = $$('.ponto'), fases = $$('.fase'), btSaque = $('#sacar'), chave = $('.chave'), dica = $('[data-dica]'), btSom = $('.som');
   const partida = raiz.classList.contains('partida'), VERBO = matchMedia('(hover: hover)').matches ? 'Clique' : 'Toque';
@@ -191,15 +192,15 @@
   }
   function mostra(f) {
     if (f === fase) return; fase = f; palco.dataset.fase = f; fases.forEach(e => e.classList.toggle('on', +e.dataset.f === f));
-    dica.textContent = f === 0 ? 'O sofá está ganhando de 40 a 0. Role para virar o jogo.' : f < 5 ? `${VERBO} na quadra para sacar.` : '';
+    dica.textContent = f === 0 ? CONVITE : f < 5 ? `${VERBO} na quadra para sacar.` : '';
     dica.style.visibility = f === 5 ? 'hidden' : '';
   }
-  dica.textContent = 'O sofá está ganhando de 40 a 0. Role para virar o jogo.';
+  dica.textContent = CONVITE;
 
   /* rolagem -> momento da partida (em alturas de tela) */
-  const INI = .25, PASSO = .85, CHEGA = .35, FALA = .1, BATE = .5, SAQUE_AUTO = 4.6;
+  const INI = .25, PASSO = .85, CHEGA = .35, FALA = .1, BATE = .5, SAQUE_AUTO = 4.6; let momento = 0;
   function lerRolagem() {
-    const alto = palco.clientHeight, t = clamp(-jogo.getBoundingClientRect().top / alto, 0, 5.35); let p = 0, f = 0, n = 0;
+    const alto = palco.clientHeight, t = momento = clamp(-jogo.getBoundingClientRect().top / alto, 0, 5.35); let p = 0, f = 0, n = 0;
     for (let k = 1; k <= 5; k++) { const s = INI + (k - 1) * PASSO; p += clamp((t - s) / CHEGA); if (t >= s + FALA) f = k; if (k < 5 && t >= s + BATE) n = k; }
     if (t < INI + 4 * PASSO + FALA) sacou = false; else if (t >= SAQUE_AUTO) sacou = true;
     if (sacou) n = 5;
@@ -211,9 +212,13 @@
   function sacaFinal() { if (sacou) return; sacou = true; vibra(20); if (som.ligado) som.toca('raquete'); lerRolagem(); }
 
   if (partida) {
-    let pede = false;
+    let pede = false, alto = palco.clientHeight;
     addEventListener('scroll', () => { if (!pede) { pede = true; requestAnimationFrame(() => { pede = false; lerRolagem(); }); } }, { passive: true });
-    addEventListener('resize', () => { cena && cena.tamanho(); lerRolagem(); });
+    addEventListener('resize', () => {
+      cena && cena.tamanho(); const novo = palco.clientHeight;
+      if (novo !== alto && momento > 0 && momento < 5.35) scrollTo({ top: jogo.offsetTop + momento * novo, behavior: 'instant' });   // girou o celular: o jogo segue do mesmo ponto
+      alto = novo; lerRolagem();
+    });
     btSaque.addEventListener('click', sacaFinal);
     lerRolagem();
     btSom.addEventListener('click', () => { const v = som.alterna(); btSom.setAttribute('aria-pressed', v); btSom.textContent = v ? 'Desligar o som' : 'Ligar o som'; if (v) som.toca('raquete'); if (feitos > 0) som.chuva(false); });
@@ -282,7 +287,7 @@
       return [r.right - o.left - 40, r.top - o.top + (grande ? -34 : 6)]; };
     function vai(c, seco) {
       if (c === atual) return; atual = c; const [nx, ny] = alvo(c), d = Math.hypot(nx - x, ny - y), dur = clamp(260 + d * .7, 380, 820), alt = clamp(d * .28, 46, 170);
-      if (seco || calmo) { bola.style.transform = `translate(${nx}px,${ny}px)`; }
+      if (seco || calmo) { [bola, b, sombra].forEach(e => e.getAnimations && e.getAnimations().forEach(a => a.cancel())); bola.style.transform = `translate(${nx}px,${ny}px)`; }
       else {
         const o = { duration: dur, fill: 'both' };
         bola.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${nx}px,${ny}px)` }], { ...o, easing: 'linear' });
@@ -292,8 +297,9 @@
       }
       x = nx; y = ny;
     }
-    const comecar = () => { atual = null; vai(cels[0], true); };
-    comecar(); addEventListener('resize', () => { const c = atual; atual = null; vai(c, true); });
+    vai(cels[0], true);
+    // girou o celular ou mudou a janela: a bola volta para o lugar dela depois que a quadra se reacomoda
+    if ('ResizeObserver' in window) new ResizeObserver(() => { const c = atual; atual = null; vai(c, true); }).observe(q);
     if (matchMedia('(hover: hover)').matches) cels.forEach(c => c.addEventListener('pointerenter', () => vai(c)));
     cels.forEach(c => { c.addEventListener('click', () => vai(c)); c.addEventListener('focusin', () => vai(c)); });
     if (matchMedia('(hover: none)').matches) addEventListener('scroll', () => {

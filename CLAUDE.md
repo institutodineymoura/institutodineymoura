@@ -39,6 +39,7 @@ Para atualizar um script: colar o código → Implantar → Gerenciar implantaç
 - Etiquetas: **Gratuito** e **Preço social**, brancas sobre o desenho do card.
 - Desenhos se mexem ao passar o mouse (no celular, quando o card aparece) e ficam parados para quem pede menos movimento no aparelho.
 - Não usar cruz vermelha em desenhos (símbolo protegido da Cruz Vermelha).
+- A aula de forró é de **dança**: o desenho é um casal dançando (`#o-casal`), e não instrumento (pedido do Davi).
 
 ## Conteúdo atual
 

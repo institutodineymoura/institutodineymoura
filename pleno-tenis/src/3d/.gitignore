@@ -1,0 +1,7 @@
+node_modules/
+modelo/bake.npz
+modelo/quadra.bin
+modelo/luz.png
+modelo/luz.webp
+modelo/maquete.png
+__pycache__/

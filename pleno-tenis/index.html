@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pleno Tennis | Aulas de tênis e quadra coberta em Ibirité, MG</title>
+<meta name="description" content="Aulas de tênis para crianças e adultos, locação de quadra coberta e eventos no Centro de Ibirité, MG. Segunda a sexta das 7h às 22h, sábado e domingo das 8h às 12h. Marque pelo WhatsApp.">
+<meta name="theme-color" content="#081110">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Pleno Tennis">
+<meta property="og:title" content="Entre em quadra. Saia pleno.">
+<meta property="og:description" content="Aulas de tênis, locação e eventos numa quadra coberta no Centro de Ibirité, MG.">
+<meta property="og:image" content="img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/cena/r-0.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/cena/p-0.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css">
+<script>
+// decide antes de desenhar: com movimento e placa de vídeo, a partida roda em 3D; sem isso, vira uma sequência de quadros
+(function (r) {
+  r.classList.add('js');
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return;
+    var placa = g.getParameter(g.RENDERER), d = /webkit/i.test(placa) && g.getExtension('WEBGL_debug_renderer_info'), x = g.getExtension('WEBGL_lose_context');
+    if (d) placa = g.getParameter(d.UNMASKED_RENDERER_WEBGL);
+    if (x) x.loseContext();
+    if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return;
+    r.classList.add('partida');
+  } catch (e) {}
+})(document.documentElement);
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TennisComplex",
+  "name": "Pleno Tennis",
+  "description": "Aulas de tênis, locação de quadra coberta e eventos no Centro de Ibirité, MG.",
+  "telephone": "+55 31 99923-7000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Rua Alcina Campos Taitson, 117",
+    "addressLocality": "Ibirité",
+    "addressRegion": "MG",
+    "postalCode": "32400-173",
+    "addressCountry": "BR"
+  },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "22:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "08:00", "closes": "12:00" }
+  ],
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Quadra coberta", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Iluminação para jogo noturno", "value": true }
+  ],
+  "sameAs": ["https://www.instagram.com/plenotennis/"]
+}
+</script>
+</head>
+<body>
+<a class="pular" href="#usar">Pular para o conteúdo</a>
+
+<header class="topo" id="topo">
+  <a class="topo__logo" href="#inicio" aria-label="Pleno Tennis, voltar ao início"><img src="img/logo.svg" width="46" height="70" alt=""></a>
+  <div class="placar" aria-hidden="true">
+    <div class="placar__l placar__l--voce"><span>Você</span><b id="pt-voce">0</b></div>
+    <div class="placar__l"><span>Sofá</span><b id="pt-sofa">40</b></div>
+  </div>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav class="topo__nav" id="menu" aria-label="Principal">
+    <a href="#aulas">Aulas</a>
+    <a href="#locacao">Locação</a>
+    <a href="#eventos">Eventos</a>
+    <a href="#lugar">A quadra</a>
+    <a href="#onde">Horários e endereço</a>
+    <a class="topo__nav-zap" data-zap="Oi, Pleno! Vim pelo site e queria falar com vocês." href="https://wa.me/5531999237000" target="_blank" rel="noopener">WhatsApp</a>
+  </nav>
+  <a class="topo__zap" data-zap="Oi, Pleno! Vim pelo site e queria falar com vocês." href="https://wa.me/5531999237000" target="_blank" rel="noopener">WhatsApp</a>
+</header>
+
+<main>
+
+<!-- ============ A PARTIDA: VOCÊ x SOFÁ ============ -->
+<section class="jogo" id="inicio" aria-label="Apresentação">
+  <div class="palco" data-fase="0">
+    <div class="palco__cena">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="img/cena/r-0.webp">
+        <img class="palco__foto" src="img/cena/p-0.webp" width="1600" height="900" fetchpriority="high" alt="Ilustração em 3D da quadra coberta da Pleno. Do outro lado da rede, no lugar do adversário, há um sofá cinza debaixo de uma nuvem de chuva, com um despertador, um halter e uma raquete encostada.">
+      </picture>
+      <canvas class="palco__3d" aria-hidden="true"></canvas>
+    </div>
+    <div class="palco__sombra" aria-hidden="true"></div>
+
+    <div class="sobre">
+      <div class="abre fase on" data-f="0">
+        <h1 class="lema"><span class="lema__a">Entre em quadra.</span> <span class="lema__b">Saia pleno.</span></h1>
+        <p class="abre__txt">Aulas de tênis, locação e eventos numa quadra coberta no Centro de Ibirité.</p>
+        <div class="acoes">
+          <a class="bt" href="#marcar">Marcar horário</a>
+          <a class="bt bt--linha" href="#onde">Como chegar</a>
+        </div>
+        <p class="estado" data-estado>Segunda a sexta, das 7h às 22h</p>
+      </div>
+
+      <p class="chave" aria-hidden="true"><b>Sofá</b> cabeça de chave nº 1</p>
+
+      <div class="pontos">
+        <h2 class="so-leitor">Você contra o sofá: as desculpas de sempre e as respostas da Pleno</h2>
+        <p class="so-leitor resumo">Tá chovendo? A quadra é coberta. Sai tarde do trabalho? De segunda a sexta, a luz fica acesa até as 22h. Nunca pegou numa raquete? É para isso que tem aula, para criança e para adulto. Já paga academia? Wellhub e TotalPass valem aqui.</p>
+        <article class="fase ponto" data-f="1">
+          <p class="desculpa">“Tá chovendo.”</p>
+          <div class="resposta">
+            <p class="juiz">Quinze a quarenta</p>
+            <h3>A quadra é coberta.</h3>
+            <p>Chuva lá fora não cancela jogo aqui dentro.</p>
+          </div>
+        </article>
+        <article class="fase ponto" data-f="2">
+          <p class="desculpa">“Saio tarde do trabalho.”</p>
+          <div class="resposta">
+            <p class="juiz">Trinta a quarenta</p>
+            <h3>A luz fica acesa até as 22h.</h3>
+            <p>De segunda a sexta. Sábado e domingo tem quadra de manhã, das 8h ao meio-dia.</p>
+          </div>
+        </article>
+        <article class="fase ponto" data-f="3">
+          <p class="desculpa">“Nunca peguei numa raquete.”</p>
+          <div class="resposta">
+            <p class="juiz">Quarenta iguais</p>
+            <h3>É para isso que tem aula.</h3>
+            <p>Para criança e para adulto.</p>
+          </div>
+        </article>
+        <article class="fase ponto" data-f="4">
+          <p class="desculpa">“Já pago academia.”</p>
+          <div class="resposta">
+            <p class="juiz">Vantagem, você</p>
+            <h3>Wellhub e TotalPass valem aqui.</h3>
+            <p>Confira as condições do seu plano e reserve antes de vir.</p>
+          </div>
+        </article>
+        <article class="fase ponto ponto--final" data-f="5">
+          <p class="desculpa">“Amanhã eu começo.”</p>
+          <button class="saque" type="button" id="sacar"><i aria-hidden="true"></i><span>Match point. Toque para sacar.</span></button>
+          <div class="resposta">
+            <p class="juiz">Game, set e partida. Você virou o jogo.</p>
+            <h3>Amanhã que horas?</h3>
+            <div class="amanha" id="amanha"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="rodape-palco">
+        <p class="dica" data-dica></p>
+        <button class="som" type="button" aria-pressed="false">Ligar o som</button>
+        <a class="pula-jogo" href="#usar">Pular a partida</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UMA QUADRA, TRÊS JEITOS DE USAR ============ -->
+<section class="usar" id="usar" aria-labelledby="t-usar">
+  <div class="usar__topo">
+    <h2 id="t-usar">Uma quadra, três jeitos de usar.</h2>
+    <p>Dentro das linhas, aula e jogo. Fora delas, torneio, festival e o evento que você inventar.</p>
+  </div>
+
+  <div class="quadra" data-pinta>
+    <i class="ln ln--cima"></i><i class="ln ln--baixo"></i><i class="ln ln--esq"></i><i class="ln ln--dir"></i>
+    <i class="ln ln--s1"></i><i class="ln ln--s2"></i><i class="ln ln--q1"></i><i class="ln ln--q2"></i><i class="ln ln--c1"></i><i class="ln ln--c2"></i><i class="ln ln--m1"></i><i class="ln ln--m2"></i>
+    <div class="rede" aria-hidden="true"></div>
+
+    <article class="cel cel--aulas" id="aulas">
+      <h3>Aulas</h3>
+      <p>Para quem nunca segurou uma raquete e para quem quer parar de perder o ponto no segundo saque.</p>
+      <a class="bt bt--preto" href="#marcar" data-quero="aula">Quero aula</a>
+    </article>
+    <article class="cel cel--a1">
+      <h4>Crianças</h4>
+      <p>Cone no chão, raquete na mão e brincadeira levada a sério.</p>
+    </article>
+    <article class="cel cel--a2">
+      <h4>Adultos</h4>
+      <p>Comece do zero ou volte de onde parou.</p>
+    </article>
+    <article class="cel cel--l1">
+      <h4>Coberta e iluminada</h4>
+      <p>Piso rápido, teto alto e refletor. Joga de dia, de noite e na chuva.</p>
+    </article>
+    <article class="cel cel--l2">
+      <h4>Wellhub e TotalPass</h4>
+      <p>Use o plano que você já paga. É só reservar antes.</p>
+    </article>
+    <article class="cel cel--loc" id="locacao">
+      <h3>Locação</h3>
+      <p>A quadra inteira para você: simples, duplas ou só para bater uma bola.</p>
+      <a class="bt bt--preto" href="#marcar" data-quero="quadra">Quero a quadra</a>
+    </article>
+    <span class="bolinha" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!-- ============ EVENTOS ============ -->
+<section class="eventos" id="eventos" aria-labelledby="t-eventos">
+  <div class="eventos__txt">
+    <h2 id="t-eventos"><span>Nova York tem o US Open.</span> <span>Ibirité tem o US Pleno.</span></h2>
+    <p>A piada é da casa, os torneios são de verdade. Quem já entrou na chave:</p>
+  </div>
+  <div class="chaveamento" data-pinta>
+    <ol>
+      <li><a href="https://www.instagram.com/reel/CqwF9RePmvI/" target="_blank" rel="noopener"><time datetime="2023-04">abril de 2023</time><strong>Pleno Games</strong><span>O torneio da casa. Veja como foram os primeiros jogos.</span></a></li>
+      <li><a href="https://www.instagram.com/reel/CtCdg9guRcJ/" target="_blank" rel="noopener"><time datetime="2023-06">junho de 2023</time><strong>Festival Pleno Kids</strong><span>Quadra cheia de criança, com apoio da Federação Mineira de Tênis.</span></a></li>
+      <li><a href="https://www.instagram.com/reel/C4lfG23uMoG/" target="_blank" rel="noopener"><time datetime="2024-03">março de 2024</time><strong>Torneio Equipe Tênis Escola</strong><span>Mesa cheia de medalhas e troféus na beira da quadra.</span></a></li>
+      <li><a href="https://www.instagram.com/reel/C923ubkOcrP/" target="_blank" rel="noopener"><time datetime="2024-07">julho de 2024</time><strong>Copa Decathlon de Duplas</strong><span>Três dias de jogos, em parceria com a Saque Espaço Esportivo.</span></a></li>
+    </ol>
+    <div class="chaves" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="final">
+      <p>Próxima fase</p>
+      <h3>O seu evento.</h3>
+      <a class="bt" href="#marcar" data-quero="evento">Falar do meu evento</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARCAR ============ -->
+<section class="marcar" id="marcar" aria-labelledby="t-marcar">
+  <form class="ficha" id="ficha" novalidate>
+    <h2 id="t-marcar">Monte seu horário.</h2>
+    <p class="ficha__txt so-js">Escolha aqui e a mensagem sai pronta no WhatsApp. A confirmação da vaga e o valor vêm por lá.</p>
+    <noscript><p class="ficha__txt">Mande no WhatsApp o dia e a hora que você quer. A confirmação da vaga e o valor vêm por lá.</p></noscript>
+
+    <fieldset class="op op--grande">
+      <legend>O que vai ser?</legend>
+      <label><input type="radio" name="tipo" value="aula" checked><span>Aula</span></label>
+      <label><input type="radio" name="tipo" value="quadra"><span>Quadra</span></label>
+      <label><input type="radio" name="tipo" value="evento"><span>Evento</span></label>
+    </fieldset>
+
+    <div class="so-aula dupla">
+      <fieldset class="op">
+        <legend>Para quem?</legend>
+        <label><input type="radio" name="quem" value="adulto" checked><span>Adulto</span></label>
+        <label><input type="radio" name="quem" value="criança"><span>Criança</span></label>
+      </fieldset>
+      <fieldset class="op">
+        <legend>Como está o jogo?</legend>
+        <label><input type="radio" name="nivel" value="0" checked><span data-c="Nunca jogou">Nunca joguei</span></label>
+        <label><input type="radio" name="nivel" value="1"><span data-c="Já bate uma bola">Já bato uma bola</span></label>
+        <label><input type="radio" name="nivel" value="2"><span data-c="Joga sempre">Jogo sempre</span></label>
+      </fieldset>
+    </div>
+    <div class="so-quadra dupla" hidden>
+      <fieldset class="op">
+        <legend>Que jogo?</legend>
+        <label><input type="radio" name="jogo" value="simples" checked><span>Simples</span></label>
+        <label><input type="radio" name="jogo" value="duplas"><span>Duplas</span></label>
+      </fieldset>
+      <fieldset class="op">
+        <legend>Quanto tempo?</legend>
+        <label><input type="radio" name="tempo" value="1 hora" checked><span>1 hora</span></label>
+        <label><input type="radio" name="tempo" value="2 horas"><span>2 horas</span></label>
+      </fieldset>
+    </div>
+    <div class="so-evento" hidden>
+      <label class="campo" for="f-evento">Que evento?</label>
+      <input id="f-evento" name="evento" type="text" maxlength="90" placeholder="Torneio de duplas para 16 pessoas" autocomplete="off">
+    </div>
+
+    <fieldset class="op op--dias" id="dias"><legend>Que dia?</legend></fieldset>
+    <fieldset class="op op--horas" id="horas"><legend>Que horas?</legend></fieldset>
+    <fieldset class="op" id="plano">
+      <legend>Vai usar plano?</legend>
+      <label><input type="radio" name="plano" value="" checked><span>Não</span></label>
+      <label><input type="radio" name="plano" value="Wellhub"><span>Wellhub</span></label>
+      <label><input type="radio" name="plano" value="TotalPass"><span>TotalPass</span></label>
+    </fieldset>
+
+    <label class="campo" for="f-nome">Seu nome <small>(se quiser)</small></label>
+    <input id="f-nome" name="nome" type="text" maxlength="40" autocomplete="given-name">
+    <button class="so-leitor" type="submit" tabindex="-1">Enviar pelo WhatsApp</button>
+  </form>
+
+  <aside class="zap" aria-label="Prévia da mensagem">
+    <div class="zap__tela">
+      <p class="zap__quem"><img src="img/icone.svg" width="44" height="44" alt=""> <span><b>Pleno Tennis</b>(31) 99923-7000</span></p>
+      <p class="zap__msg" id="msg" aria-live="polite">Oi, Pleno! Quero marcar uma aula de tênis.</p>
+    </div>
+    <a class="bt bt--zap" id="enviar" href="https://wa.me/5531999237000" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+  </aside>
+</section>
+
+<!-- ============ O LUGAR ============ -->
+<section class="lugar" id="lugar" aria-labelledby="t-lugar">
+  <div class="lugar__txt">
+    <h2 id="t-lugar">A quadra de verdade.</h2>
+    <p>A Pleno Tennis é uma quadra coberta de tênis no Centro de Ibirité. Piso rápido azul e verde, arcos de aço no teto, refletor aceso e aquele painel redondo da logo do lado da rede.</p>
+    <p>O 3D lá de cima foi desenhado a partir destas imagens. Só o sofá é invenção nossa.</p>
+    <a class="bt bt--preto" href="https://www.instagram.com/plenotennis/" target="_blank" rel="noopener">Seguir @plenotennis</a>
+  </div>
+  <ul class="fotos" aria-label="Fotos do Instagram da Pleno Tennis">
+    <li><a href="https://www.instagram.com/reel/DM8useEOUoi/" target="_blank" rel="noopener"><img src="img/fotos/raquetes.webp" width="360" height="540" loading="lazy" alt="Cinco raquetes no chão da quadra, junto à rede, com as letras P, L, E, N e O pintadas nas cordas"><span>As raquetes que inspiraram o rodapé deste site</span></a></li>
+    <li><a href="https://www.instagram.com/reel/CunFOiwMRw4/" target="_blank" rel="noopener"><img src="img/fotos/saque.webp" width="320" height="480" loading="lazy" alt="Jogador de costas preparando o saque na quadra coberta, com piso azul e verde"><span>A quadra inteira, vista de quem saca</span></a></li>
+    <li><a href="https://www.instagram.com/reel/DLDyuZHuaIS/" target="_blank" rel="noopener"><img src="img/fotos/recesso.webp" width="360" height="540" loading="lazy" alt="Homem sorrindo e fazendo joinha ao lado da rede e de uma bolsa de bolas, com o painel da Pleno na parede"><span>Hora de guardar os materiais</span></a></li>
+    <li><a href="https://www.instagram.com/reel/C4lfG23uMoG/" target="_blank" rel="noopener"><img src="img/fotos/trofeus.webp" width="320" height="480" loading="lazy" alt="Mesa com troféus e medalhas de fita azul em frente à quadra"><span>A mesa de prêmios, com a quadra ao fundo</span></a></li>
+    <li><a href="https://www.instagram.com/reel/DSYsIYHjKJK/" target="_blank" rel="noopener"><img src="img/fotos/parada.webp" width="360" height="540" loading="lazy" alt="Bola de tênis parada sobre a linha, com o texto: Se nem parada eu sei, imagina em movimento!"><span>Nem assim tá fácil!</span></a></li>
+  </ul>
+</section>
+
+<!-- ============ ONDE E QUANDO ============ -->
+<section class="onde" id="onde" aria-labelledby="t-onde">
+  <div class="onde__mapa">
+    <img class="maquete" src="img/maquete-900.webp" srcset="img/maquete-900.webp 900w, img/maquete.webp 1734w" sizes="(min-width: 1000px) 55vw, 100vw" width="1734" height="1285" loading="lazy" alt="Maquete em 3D da quadra coberta vista de cima, sem o telhado. O sofá ficou caído do lado de fora.">
+  </div>
+  <div class="onde__txt">
+    <h2 id="t-onde">A 250 metros da Praça do Fórum.</h2>
+    <address>
+      Rua Alcina Campos Taitson, 117<br>Centro, Ibirité, MG<br>CEP 32400-173
+    </address>
+    <div class="acoes">
+      <a class="bt bt--preto" href="https://www.google.com/maps/search/?api=1&amp;query=Pleno%20Tennis%2C%20Rua%20Alcina%20Campos%20Taitson%2C%20117%2C%20Ibirit%C3%A9%20-%20MG" target="_blank" rel="noopener">Abrir no Google Maps</a>
+      <a class="bt bt--linhap" href="https://waze.com/ul?q=Rua%20Alcina%20Campos%20Taitson%2C%20117%2C%20Ibirit%C3%A9%20MG&amp;navigate=yes" target="_blank" rel="noopener">Ir de Waze</a>
+    </div>
+  </div>
+  <div class="horas" data-pinta>
+    <h3 data-estado-longo>Horários</h3>
+    <ul class="regua" id="regua">
+      <li data-d="1" data-a="7" data-b="22"><span>Segunda</span><i><b></b><em>7h às 22h</em></i></li>
+      <li data-d="2" data-a="7" data-b="22"><span>Terça</span><i><b></b><em>7h às 22h</em></i></li>
+      <li data-d="3" data-a="7" data-b="22"><span>Quarta</span><i><b></b><em>7h às 22h</em></i></li>
+      <li data-d="4" data-a="7" data-b="22"><span>Quinta</span><i><b></b><em>7h às 22h</em></i></li>
+      <li data-d="5" data-a="7" data-b="22"><span>Sexta</span><i><b></b><em>7h às 22h</em></i></li>
+      <li class="curto" data-d="6" data-a="8" data-b="12"><span>Sábado</span><i><b></b><em>8h às 12h</em></i></li>
+      <li class="curto" data-d="0" data-a="8" data-b="12"><span>Domingo</span><i><b></b><em>8h às 12h</em></i></li>
+    </ul>
+    <p class="horas__nota">Em feriado, confirme pelo WhatsApp.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="fim">
+  <div class="raquetes" id="raquetes" role="group" aria-label="Cinco raquetes com as letras da palavra Pleno. Toque para tocar as cordas."></div>
+  <div class="fim__info">
+    <p class="fim__marca"><b>Pleno Tennis</b> Aulas de tênis, locação e eventos</p>
+    <p><a href="https://wa.me/5531999237000" target="_blank" rel="noopener" data-zap="Oi, Pleno! Vim pelo site e queria falar com vocês.">(31) 99923-7000</a><br><a href="https://www.instagram.com/plenotennis/" target="_blank" rel="noopener">@plenotennis</a></p>
+    <p>Rua Alcina Campos Taitson, 117<br>Centro, Ibirité, MG</p>
+    <p><a href="#inicio">Jogar de novo</a></p>
+  </div>
+</footer>
+
+<aside aria-label="Contato rápido">
+<a class="flutua" data-zap="Oi, Pleno! Vim pelo site e queria marcar um horário." href="https://wa.me/5531999237000" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5 22.3L3.3 28.7l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 2.3a10.4 10.4 0 1 1-5.6 19.2l-.4-.2-3.6.9 1-3.5-.3-.4A10.4 10.4 0 0 1 16 5.500Zm-4.300 5.400c-.2 0-.6.1-.9.4-.3.400-1.200 1.200-1.200 2.800s1.200 3.300 1.400 3.500c.2.200 2.400 3.800 5.900 5.200 2.900 1.100 3.500.9 4.100.8.600 0 2-.8 2.300-1.600.3-.8.300-1.500.2-1.600-.1-.2-.3-.2-.7-.4l-2.400-1.200c-.3-.1-.6-.2-.8.2-.2.300-.9 1.100-1.100 1.300-.2.300-.4.300-.8.100-.3-.2-1.400-.5-2.700-1.700-1-.9-1.700-2-1.900-2.300-.2-.4 0-.5.2-.7l.5-.6.300-.6c.1-.2.100-.4 0-.6l-1.100-2.500c-.3-.7-.5-.6-.8-.6h-.5Z"/></svg>
+</a>
+</aside>
+
+<script src="js/letras.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

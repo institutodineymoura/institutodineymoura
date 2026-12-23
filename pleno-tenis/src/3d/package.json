@@ -1,0 +1,10 @@
+{
+  "name": "quadra-3d-pleno",
+  "private": true,
+  "description": "Gera js/quadra3d.js a partir de quadra.js",
+  "scripts": {
+    "construir": "esbuild quadra.js --bundle --minify --format=iife --global-name=PlenoQuadra --target=es2020 --legal-comments=eof --outfile=../../js/quadra3d.js"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

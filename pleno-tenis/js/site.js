@@ -149,6 +149,7 @@
   function salta(alvo) {
     const y = alvo.id === 'inicio' ? 0 : alvo.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(raiz).scrollPaddingTop || 0) + (alvo.matches('section') ? 76 : -24);
     const longe = Math.abs(y - scrollY) > innerHeight * 2.2;     // salto longo é corte seco: não atropela a partida
+    pulou = longe;
     scrollTo({ top: Math.max(0, y), behavior: longe || calmo ? 'instant' : 'smooth' });
     if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
     alvo.style.outline = 'none'; alvo.focus({ preventScroll: true });
@@ -170,7 +171,7 @@
   const ptVoce = $('#pt-voce'), ptSofa = $('#pt-sofa'), pontos = $$('.ponto'), fases = $$('.fase'), btSaque = $('#sacar'), chave = $('.chave'), dica = $('[data-dica]'), btSom = $('.som');
   const partida = raiz.classList.contains('partida'), VERBO = matchMedia('(hover: hover)').matches ? 'Clique' : 'Toque';
   $('span', btSaque).textContent = `Match point. ${VERBO} para sacar.`;
-  let cena = null, fase = 0, sacou = false, feitos = 0, placarAtual = 0, camFinal = 0, tw = 0;
+  let cena = null, fase = 0, sacou = false, pulou = false, feitos = 0, placarAtual = 0, camFinal = 0, tw = 0;
 
   function placar(n) {
     if (n === placarAtual) return; const [v, s] = PLACAR[n];
@@ -236,7 +237,7 @@
   } else {
     // sem movimento (ou sem 3D): cada ponto ganha sua foto parada, já respondido
     pontos.forEach((a, i) => {
-      const pic = document.createElement('picture'), im = new Image(); im.loading = 'lazy'; im.alt = '';
+      const pic = document.createElement('picture'), im = new Image(720, 960); im.loading = 'lazy'; im.alt = '';
       if (i === 4) { const larga = document.createElement('source'); larga.media = '(min-width: 640px)'; larga.srcset = arq('img/cena/q-5l.webp'); pic.append(larga); }
       pic.append(im); im.src = arq(`img/cena/q-${i + 1}.webp`); a.prepend(pic); a.classList.add('foi');
     });
@@ -270,7 +271,11 @@
       });
       cena = nova; cena.tamanho(); feitos = 0; pontos.forEach(a => a.classList.remove('foi')); placar(0); lerRolagem(); cena.quadroFixo(cena.E.prog, 0, 0); lerRolagem(); palco.classList.add('tem3d');
       let aVista = true; const liga = () => nova.liga(!!cena && aVista && !document.hidden);
-      new IntersectionObserver(([e]) => { aVista = e.isIntersecting; liga(); }).observe(palco); document.addEventListener('visibilitychange', liga); liga();
+      new IntersectionObserver(es => {
+        const e = es[es.length - 1]; aVista = e.isIntersecting; liga(); if (aVista) { pulou = false; return; }
+        if (e.boundingClientRect.top < 0 && !pulou) for (let k = feitos + 1; k <= 5; k++) marca(k, true);      // passou voando: o placar fecha. Quem pulou a partida só ganha do sofá quando marca o horário
+      }, { rootMargin: '-1px' }).observe(palco);     // -1px: encostar na borda da tela não conta como aparecer
+      document.addEventListener('visibilitychange', liga); liga();
       tela.addEventListener('click', e => { if (fase === 5 && !sacou) return sacaFinal(); vibra(12); cena.sacar(e.clientX, e.clientY); });
       palco.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cena.ponteiro(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
       // o celular pode descartar o 3D em segundo plano: entra a foto e, se a placa voltar, a quadra volta junto

@@ -19,6 +19,8 @@
   const ARQ = window.PLENO_ARQ || {};              // só na prévia em arquivo único
   const arq = p => ARQ[p] || p;
   const zap = texto => `https://wa.me/${WHATS}?text=${encodeURIComponent(texto)}`;
+  const pulsa = (el, quadros, ms) => { if (!calmo && el.animate) el.animate(quadros, { duration: ms, easing: 'cubic-bezier(.2, .8, .2, 1)' }); };
+  const folga = window.requestIdleCallback || (f => setTimeout(f, 200));      // tarefas sem pressa
   const vibra = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* sem vibração */ } };
 
   $$('[data-zap]').forEach(a => { a.href = zap(a.dataset.zap); });
@@ -30,11 +32,17 @@
   /* ============ relógio de Ibirité ============ */
   const DIA = 864e5;
   const mais = (d, n) => new Date(d.getTime() + n * DIA);
+  let fuso = -3;                                    // horas em relação a Londres; confereFuso() acerta se o horário de verão voltar
   function agora() {                                // vale a hora de lá, de onde quer que a pessoa esteja
-    const p = {};
+    const t = new Date(Date.now() + fuso * 36e5);
+    return { d: new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())), h: t.getUTCHours() + t.getUTCMinutes() / 60 };
+  }
+  function confereFuso() {                          // o calendário do aparelho é preciso, mas demora a abrir: fica para depois
+    const p = {}, t = Math.floor(Date.now() / 6e4) * 6e4;
     new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
-      .formatToParts(new Date()).forEach(x => { p[x.type] = +x.value; });
-    return { d: new Date(Date.UTC(p.year, p.month - 1, p.day)), h: p.hour + p.minute / 60 };
+      .formatToParts(t).forEach(x => { p[x.type] = +x.value; });
+    const certo = (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 36e5;
+    if (certo !== fuso) { fuso = certo; relogio(); }
   }
   function pascoa(a) {
     const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3),
@@ -64,8 +72,9 @@
     trilho.style.setProperty('--de', pc(a)); trilho.style.setProperty('--w', `${(b - a) / (H1 - H0) * 100}%`); trilho.style.setProperty('--n', n);
   });
   const bolaAgora = document.createElement('u'); bolaAgora.className = 'agora'; bolaAgora.setAttribute('aria-hidden', 'true');
+  let visto = '';                                   // dia e hora que a página está mostrando
   function relogio() {
-    const e = estado(), { d, h } = agora();
+    const e = estado(), { d, h } = agora(), ja = visto; visto = `${+d} ${Math.floor(h)}`;
     $$('[data-estado]').forEach(p => { p.textContent = e.texto; p.classList.toggle('aberto', e.aberto); });
     $$('[data-estado-longo]').forEach(p => { p.textContent = `${e.texto}.`; });
     $$('li', regua).forEach(li => {
@@ -73,8 +82,10 @@
       if (hoje) { li.setAttribute('aria-current', 'date'); if (h >= H0 && h <= H1) { bolaAgora.style.left = pc(h); $('i', li).append(bolaAgora); } else bolaAgora.remove(); }
       else li.removeAttribute('aria-current');
     });
+    if (ja && ja !== visto) { marcar.refaz(); amanha(); }                       // ficou aberta e a hora virou: "hoje" e "amanhã" mudam junto
   }
   relogio(); setInterval(relogio, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) relogio(); }); addEventListener('pageshow', relogio);
 
   /* ============ som (começa desligado) ============ */
   const som = (() => {
@@ -163,7 +174,7 @@
 
   function placar(n) {
     if (n === placarAtual) return; const [v, s] = PLACAR[n];
-    for (const [el, x] of [[ptVoce, v], [ptSofa, s]]) if (el.textContent !== x) { el.textContent = x; el.classList.remove('muda'); void el.offsetWidth; el.classList.add('muda'); }
+    for (const [el, x] of [[ptVoce, v], [ptSofa, s]]) if (el.textContent !== x) { el.textContent = x; pulsa(el, [{ background: '#4ac9cf', transform: 'scale(1.35)' }, { transform: 'none' }], 500); }
     ptVoce.classList.toggle('game', n === 5); placarAtual = n;
   }
   placar(0);
@@ -221,7 +232,7 @@
     });
     btSaque.addEventListener('click', sacaFinal);
     lerRolagem();
-    btSom.addEventListener('click', () => { const v = som.alterna(); btSom.setAttribute('aria-pressed', v); btSom.textContent = v ? 'Desligar o som' : 'Ligar o som'; if (v) som.toca('raquete'); if (feitos > 0) som.chuva(false); });
+    btSom.addEventListener('click', () => { const v = som.alterna(); btSom.textContent = v ? 'Desligar o som' : 'Ligar o som'; if (v) som.toca('raquete'); if (feitos > 0) som.chuva(false); });
   } else {
     // sem movimento (ou sem 3D): cada ponto ganha sua foto parada, já respondido
     pontos.forEach((a, i) => {
@@ -234,6 +245,9 @@
 
   /* carrega a quadra em 3D depois que a página já está pronta para ler */
   const imagem = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+  async function textura(src) {                      // decodifica fora da linha principal, onde dá
+    try { return await createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { return imagem(src); }
+  }
   async function binario(p) {
     if (ARQ[p]) { const s = atob(ARQ[p]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
     const r = await fetch(p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.arrayBuffer();
@@ -241,7 +255,7 @@
   const script = src => window.PlenoQuadra ? Promise.resolve() : new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.append(s); });
   async function monta3D() {
     try {
-      const [bin, luz, logo] = await Promise.all([binario('3d/quadra.bin'), imagem(arq('3d/luz.webp')), imagem(arq('img/logo-parede.webp')), script('js/quadra3d.js')]);
+      const [bin, luz, logo] = await Promise.all([binario('3d/quadra.bin'), textura(arq('3d/luz.webp')), textura(arq('img/logo-parede.webp')), script('js/quadra3d.js')]);
       const tela = $('.palco__3d');
       const nova = await window.PlenoQuadra.criarQuadra(tela, {
         bin, luz, logo, dprMax: 2,
@@ -254,17 +268,19 @@
         aoQuique(f) { som.toca('quique', f); },
         aoQuadro() { if (fase === 0) { const [x, y] = nova.naTela(1.62, 1.18, -6.3); chave.style.transform = `translate(${Math.min(x, palco.clientWidth - chave.offsetWidth - 10).toFixed(1)}px,${y.toFixed(1)}px)`; } }
       });
-      cena = nova; feitos = 0; pontos.forEach(a => a.classList.remove('foi')); placar(0); lerRolagem(); cena.quadroFixo(cena.E.prog, 0, 0); lerRolagem(); palco.classList.add('tem3d');
-      let aVista = true; const liga = () => cena.liga(aVista && !document.hidden);
+      cena = nova; cena.tamanho(); feitos = 0; pontos.forEach(a => a.classList.remove('foi')); placar(0); lerRolagem(); cena.quadroFixo(cena.E.prog, 0, 0); lerRolagem(); palco.classList.add('tem3d');
+      let aVista = true; const liga = () => nova.liga(!!cena && aVista && !document.hidden);
       new IntersectionObserver(([e]) => { aVista = e.isIntersecting; liga(); }).observe(palco); document.addEventListener('visibilitychange', liga); liga();
       tela.addEventListener('click', e => { if (fase === 5 && !sacou) return sacaFinal(); vibra(12); cena.sacar(e.clientX, e.clientY); });
       palco.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cena.ponteiro(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
-      tela.addEventListener('webglcontextlost', e => { e.preventDefault(); palco.classList.remove('tem3d'); cena = null; });
+      // o celular pode descartar o 3D em segundo plano: entra a foto e, se a placa voltar, a quadra volta junto
+      tela.addEventListener('webglcontextlost', e => { e.preventDefault(); palco.classList.remove('tem3d'); cena = null; liga(); });
+      tela.addEventListener('webglcontextrestored', () => { cena = nova; cena.tamanho(); lerRolagem(); palco.classList.add('tem3d'); liga(); });
       window.PLENO_CENA = cena;
     } catch (e) { console.warn('Quadra em 3D indisponível, seguindo com a imagem.', e); }
   }
   if (partida) {
-    const quando = window.requestIdleCallback || (f => setTimeout(f, 200)), vai = () => quando(monta3D, { timeout: 1500 });
+    const vai = () => folga(monta3D, { timeout: 1500 });
     if (document.readyState === 'complete') vai(); else addEventListener('load', vai);
   }
 
@@ -297,9 +313,9 @@
       }
       x = nx; y = ny;
     }
-    vai(cels[0], true);
-    // girou o celular ou mudou a janela: a bola volta para o lugar dela depois que a quadra se reacomoda
-    if ('ResizeObserver' in window) new ResizeObserver(() => { const c = atual; atual = null; vai(c, true); }).observe(q);
+    // no começo, ao girar o celular ou mudar a janela: a bola vai para o lugar dela depois que a quadra se acomoda
+    const acomoda = () => { const c = atual || cels[0]; atual = null; vai(c, true); };
+    if (window.ResizeObserver) new ResizeObserver(acomoda).observe(q); else acomoda();
     if (matchMedia('(hover: hover)').matches) cels.forEach(c => c.addEventListener('pointerenter', () => vai(c)));
     cels.forEach(c => { c.addEventListener('click', () => vai(c)); c.addEventListener('focusin', () => vai(c)); });
     if (matchMedia('(hover: none)').matches) addEventListener('scroll', () => {
@@ -311,7 +327,7 @@
   /* ============ marcar: a mensagem se escreve sozinha ============ */
   const marcar = (() => {
     const f = $('#ficha'), dias = $('#dias'), horas = $('#horas'), msg = $('#msg'), enviar = $('#enviar');
-    const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     const v = n => { const e = f.elements[n]; return e ? e.value : ''; };
     const lista = [];                                // próximos 7 dias
     function vagas(i) {                              // horários de início que cabem no funcionamento
@@ -323,8 +339,8 @@
       $$('label,p', dias).forEach(e => e.remove());
       lista.forEach((x, i) => {
         const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'); r.type = 'radio'; r.name = 'dia'; r.value = i; r.disabled = !vagas(i).length;
-        r.setAttribute('aria-label', `${i === 0 ? 'hoje, ' : i === 1 ? 'amanhã, ' : ''}${SEMANA[x.getUTCDay()]}, ${x.getUTCDate()} de ${x.toLocaleDateString('pt-BR', { month: 'long', timeZone: 'UTC' })}${feriado(x) ? ', feriado' : ''}`);
-        s.innerHTML = `<small>${i === 0 ? 'hoje' : i === 1 ? 'amanhã' : SEM[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${feriado(x) ? 'feriado' : MES[x.getUTCMonth()]}</small>`; l.append(r, s); dias.append(l);
+        r.setAttribute('aria-label', `${i === 0 ? 'hoje, ' : i === 1 ? 'amanhã, ' : ''}${SEMANA[x.getUTCDay()]}, ${x.getUTCDate()} de ${MES[x.getUTCMonth()]}${feriado(x) ? ', feriado' : ''}`);
+        s.innerHTML = `<small>${i === 0 ? 'hoje' : i === 1 ? 'amanhã' : SEM[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${feriado(x) ? 'feriado' : MES[x.getUTCMonth()].slice(0, 3)}</small>`; l.append(r, s); dias.append(l);
       });
       const p = document.createElement('p'); p.className = 'aviso-dia'; p.hidden = true; p.textContent = 'É feriado: o horário pode mudar. A Pleno confirma no WhatsApp.'; dias.append(p);
       const livre = $$('input', dias).find(r => !r.disabled); if (livre) livre.checked = true;
@@ -346,13 +362,14 @@
         s += v('plano') ? ` Vou usar o ${v('plano')}.` : ' Quanto fica?';
       }
       if (nome) s += ` Meu nome é ${nome}.`;
-      if (msg.textContent !== s) { msg.textContent = s; msg.classList.remove('muda'); void msg.offsetWidth; msg.classList.add('muda'); }
+      if (msg.textContent !== s) { msg.textContent = s; pulsa(msg, [{ transform: 'translateY(5px)' }, { transform: 'none' }], 300); }
       enviar.href = zap(s);
     }
     function arruma() {
       const t = v('tipo'), cri = v('quem') === 'criança'; $$('input[name=nivel] + span', f).forEach(e => { e.dataset.a ??= e.textContent; e.textContent = cri ? e.dataset.c : e.dataset.a; });
       $('.so-aula', f).hidden = t !== 'aula'; $('.so-quadra', f).hidden = t !== 'quadra'; $('.so-evento', f).hidden = t !== 'evento'; dias.hidden = horas.hidden = $('#plano').hidden = t === 'evento';
       $$('input', dias).forEach((r, i) => { r.disabled = !vagas(i).length; if (r.disabled && r.checked) { r.checked = false; const n = $$('input', dias).find(x => !x.disabled); if (n) n.checked = true; } });
+      $('.aviso-plano', f).textContent = t === 'quadra' && v('plano') === 'Wellhub' ? 'Pela Wellhub, todo mundo que for jogar precisa ter o plano.' : '';
       poeHoras(); escreve();
     }
     f.addEventListener('change', e => { if (e.target.name === 'hora') { hora = +e.target.value; escreve(); } else if (e.target.type === 'radio') arruma(); });
@@ -362,24 +379,30 @@
     poeDias(); arruma();
     const escolhe = (n, val) => { const r = $$(`input[name=${n}]`, f).find(x => x.value === String(val)); if (r && !r.disabled) r.checked = true; };
     return {
+      refaz() {                                      // some o que passou, fica o que a pessoa já tinha escolhido
+        const dia = lista[+v('dia') || 0], foco = document.activeElement; poeDias(); escolhe('dia', lista.findIndex(x => +x === +dia)); arruma();
+        if (foco && !foco.isConnected) { const r = $(`input[name=${foco.name}]:checked`, f); if (r) r.focus({ preventScroll: true }); }
+      },
       quero(t) { escolhe('tipo', t); arruma(); },
       quando(d, h) { if (v('tipo') === 'evento') escolhe('tipo', 'aula'); hora = h; escolhe('dia', d); arruma(); }
     };
   })();
 
   /* "Amanhã eu começo." -> amanhã que horas? */
-  (() => {
-    const am = mais(agora().d, 1), [a, b] = HORARIO[am.getUTCDay()], hs = b - a > 6 ? [7, 12, 18, 20].filter(h => h >= a && h < b) : [a, a + 1, a + 2, a + 3].filter(h => h < b);
-    hs.forEach(h => { const l = document.createElement('a'); l.href = '#marcar'; l.dataset.dia = 1; l.dataset.hora = h; l.textContent = `${h}h`; l.setAttribute('aria-label', `Marcar amanhã às ${h}h`); $('#amanha').append(l); });
-    if (!hs.length) { const l = document.createElement('a'); l.href = '#marcar'; l.textContent = 'Ver os dias'; l.style.flex = 'none'; l.style.maxWidth = 'none'; $('#amanha').append(l); }
-  })();
+  function amanha() {
+    const casa = $('#amanha'), am = mais(agora().d, 1), [a, b] = HORARIO[am.getUTCDay()], hs = b - a > 6 ? [7, 12, 18, 20].filter(h => h >= a && h < b) : [a, a + 1, a + 2, a + 3].filter(h => h < b);
+    casa.replaceChildren(...hs.map(h => { const l = document.createElement('a'); l.href = '#marcar'; l.dataset.dia = 1; l.dataset.hora = h; l.textContent = `${h}h`; l.setAttribute('aria-label', `Marcar amanhã às ${h}h`); return l; }));
+    if (!hs.length) { const l = document.createElement('a'); l.href = '#marcar'; l.textContent = 'Ver os dias'; l.style.flex = 'none'; l.style.maxWidth = 'none'; casa.append(l); }
+  }
+  amanha();
 
-  /* ============ rodapé: as raquetes que formam PLENO ============ */
+  /* ============ rodapé: as raquetes que formam PLENO (montadas quando o navegador está à toa) ============ */
   (() => {
     const L = window.PLENO_LETRAS, casa = $('#raquetes'); if (!L || !casa) return;
     const CX = 100, CY = 122, RX = 80, RY = 106, NV = 15, NH = 19, NOTAS = [196, 246.94, 293.66, 369.99, 440], SVG = 'http://www.w3.org/2000/svg';
     const no = (n, a, pai) => { const e = document.createElementNS(SVG, n); for (const k in a) e.setAttribute(k, a[k]); pai && pai.append(e); return e; };
-    'PLENO'.split('').forEach((letra, i) => {
+    const monta = i => {
+      const letra = 'PLENO'[i]; if (i < 4) folga(() => monta(i + 1), { timeout: 600 });
       const bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-label', `Raquete com a letra ${letra}`);
       const s = no('svg', { viewBox: '0 0 200 430', 'aria-hidden': 'true' }), d = L[letra], esc = Math.min(116 / d.w, 126 / d.h), id = `lt${i}`;
       const g = no('g', { transform: `rotate(${[-5, 3, -2, 4, -4][i]} ${CX} ${CY})` }, s), defs = no('defs', {}, g), cp = no('clipPath', { id }, defs);
@@ -406,6 +429,10 @@
       bt.addEventListener('pointermove', e => { const x = local(e); if (ux !== null) v.forEach(o => { if ((o.x - ux) * (o.x - x) < 0) belisca(o, clamp(Math.abs(x - ux) * .7, 3, 9)); }); ux = x; });
       bt.addEventListener('pointerleave', () => { ux = null; });
       bt.addEventListener('click', e => { const x = e.clientX ? local(e) : CX; v.forEach(o => belisca(o, 11 * Math.exp(-(((o.x - x) / 46) ** 2)))); som.dedilha(NOTAS[i]); vibra(10); });
-    });
+    };
+    folga(() => monta(0), { timeout: 1200 });
   })();
+
+  addEventListener('load', () => folga(confereFuso, { timeout: 4000 }));
+  raiz.dataset.pronto = '1';                       // avisa o index.html que tudo carregou
 })();

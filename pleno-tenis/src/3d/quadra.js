@@ -4,7 +4,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedBufferAttribute,
   Mesh, Points, ShaderMaterial, Group, Texture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace,
   Color, Vector2, Vector3, Vector4, Matrix4, Quaternion, Euler, SphereGeometry, PlaneGeometry, CircleGeometry, RingGeometry,
-  AdditiveBlending, NormalBlending, DoubleSide, Raycaster, Plane
+  AdditiveBlending, DoubleSide, Raycaster, Plane, Sphere
 } from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 
@@ -15,6 +15,15 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const suave = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const SOFA = V(0, 0, -6.3), S = 1.28, G = 9.8;
+
+/* a montagem é feita em fatias: a cada 10 ms ela devolve a vez ao navegador, e a rolagem não trava num celular simples */
+const respira = () => globalThis.scheduler && scheduler.yield ? scheduler.yield() : new Promise(ok => setTimeout(ok));
+const fatias = () => { let t = performance.now(); return async () => { if (performance.now() - t > 10) { await respira(); t = performance.now(); } }; };
+async function abre(bin) {                           // o arquivo vem compactado (gzip)
+  const cru = new Uint8Array(bin); if (cru[0] !== 0x1f || cru[1] !== 0x8b) return bin;
+  if (globalThis.DecompressionStream) try { return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch { /* segue pelo caminho antigo */ }
+  const d = gunzipSync(cru); return d.buffer.byteLength === d.length ? d.buffer : d.slice().buffer;
+}
 
 /* ---------- GLSL comum ---------- */
 const COMUM = /* glsl */`
@@ -33,14 +42,14 @@ attribute vec4 cor; attribute vec2 lm; varying vec3 vW; varying vec3 vL; varying
 void main(){vL=position;vC=cor.rgb;vU=lm;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}`;
 
 export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater, aoQuique, aoQuadro } = {}) {
-  const gl = new WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false }); gl.debug.checkShaderErrors = false;
+  bin = await abre(bin); const folga = fatias();
+  const gl = new WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false }); gl.debug.checkShaderErrors = false; await folga();
   gl.setClearColor(lin(COR.preto)); gl.outputColorSpace = SRGBColorSpace;
   const cena = new Scene(), cam = new PerspectiveCamera(40, 1, .08, 70);
   const U = { uG: { value: V(1, 1, 1) }, uAmb: { value: .02 }, uNev: { value: lin(COR.preto) }, uNevD: { value: .021 }, uTempo: { value: 0 } };
   const mat = (frag, u = {}, o = {}) => new ShaderMaterial({ vertexShader: o.vert || VERT, fragmentShader: COMUM + frag, uniforms: { ...U, ...u }, ...o.p });
 
   /* ---------- arquivo compacto: geometria + luz pré-calculada ---------- */
-  const cru = new Uint8Array(bin); if (cru[0] === 0x1f && cru[1] === 0x8b) { const d = gunzipSync(cru); bin = d.buffer.byteLength === d.length ? d.buffer : d.slice().buffer; }
   const dv = new DataView(bin), nH = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 8, nH))), base = 8 + nH;
   const pecas = {};
   for (const m of H.meshes) {
@@ -49,7 +58,8 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
     g.setAttribute('position', new BufferAttribute(p, 3));
     g.setAttribute('cor', new BufferAttribute(new Uint8Array(bin, base + m.o[1], m.v * 4), 4, true));
     g.setIndex(new BufferAttribute(new Uint16Array(bin, base + m.o[2], m.i), 1));
-    pecas[m.n] = { g, m: m.m };
+    g.boundingSphere = new Sphere(V(m.lo[0] + m.sz[0] / 2, m.lo[1] + m.sz[1] / 2, m.lo[2] + m.sz[2] / 2), Math.hypot(...m.sz) / 2);
+    pecas[m.n] = { g, m: m.m }; await folga();
   }
   const tex = (img, cs = NoColorSpace, mip = false) => { const t = new Texture(img); t.colorSpace = cs; t.flipY = false; t.generateMipmaps = mip; t.minFilter = mip ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter; if (mip) t.anisotropy = 4; t.needsUpdate = true; return t; };
   const uL = { value: tex(luz) };
@@ -97,7 +107,7 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   const teto = parede(malha((u, v) => { const x = HX - 2 * HX * u; return [x, telhado(x), HY - 2 * HY * v]; }, 32, 1, R.roof), /* glsl */`
       float w=fwidth(vW.z)/.27;float o=.5+.5*sin(vW.z*23.27);o=mix(o,.5,clamp(w*1.4,0.,1.));alb=uA*(.42+.5*o);
       float ax=abs(vW.x);float k=cob(ax,-1.,.85)+cob(ax,4.3,5.1);k*=step(.34,fract(vW.z/6.+.17));alb=mix(alb,vec3(.1,.2,.19),k*.8);e+=k*vec3(.004,.022,.022)*(.6+.4*o);`);
-  cena.add(piso, fundo, costas, esq, dir, teto);
+  cena.add(piso, fundo, costas, esq, dir, teto); await folga();
 
   const assado = (nome, cor, o = {}) => new Mesh(pecas[nome].g, mat(/* glsl */`
     varying vec3 vL,vC;varying float vD;uniform vec3 uCor;uniform float uTec,uGan,uVira;
@@ -109,8 +119,10 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   const uVira = { value: 0 }; const sofa = new Group(), sofaIn = grupo([['sofa', '#b3b5bf', { tec: .16, vira: uVira }], ['legs', '#3a464c', { vira: uVira }]]); cena.add(sofa); sofa.add(sofaIn);
   const EIXO = V(0, 0, SOFA.z - .47 * S); sofa.position.copy(EIXO); sofaIn.position.sub(EIXO);
   const nuvem = grupo([['cloud', '#f4f7fb']]), relogio = grupo([['clock', COR.turquesa], ['clockface', '#ffffff'], ['clockhand', COR.preto]]),
-    raquete = grupo([['rframe', COR.ciano], ['rgrip', '#ffffff'], ['rstring', '#e8f6f5']]), halter = grupo([['plates', '#4a5259'], ['bar', '#cfd3da']]);
+    raquete = grupo([['rframe', COR.ciano], ['rgrip', '#ffffff'], ['rstring', '#e8f6f5', { vira: { value: 1.2 } }]]), halter = grupo([['plates', '#4a5259'], ['bar', '#cfd3da']]);
   const alvos = [nuvem, relogio, raquete, halter], mira = [V(-.1, 2.72, -6.3), V(-1.25, 1.3, -6.1), V(.66, 1.62, -6.35), V(-.46, .93, -6.05)];
+
+  await folga();
 
   /* ---------- lâmpadas, brilho e feixes ---------- */
   const LP = []; for (const by of [-15, -9, -3, 3, 9, 15]) for (const sx of [-1, 1]) { const x = sx * 5; LP.push([x, 5.45 + 1.95 * (1 - (x / HX) ** 2) - .26, -by, sx, by > 0 ? 1 : 0]); }
@@ -129,6 +141,8 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   /* ---------- painel redondo da logo na parede, como no lugar de verdade ---------- */
   if (logo) { const t = tex(logo, SRGBColorSpace, true), g = new CircleGeometry(1.15, 48); g.setAttribute('lm', g.attributes.uv); const m = new Mesh(g, mat('varying vec2 vU;varying vec3 vW;varying float vD;uniform sampler2D uM;void main(){vec3 c=texture2D(uM,vec2(vU.x,1.-vU.y)).rgb;gl_FragColor=sai(nevoa(acende(c*1.25,vec3(.42,.72,.7)),vD),1.);}', { uM: { value: t } })); m.position.set(8.9, 2.5, -12); m.rotation.y = -Math.PI / 2; cena.add(m); }
 
+  await folga();
+
   /* ---------- rede ---------- */
   const uRede = { uBat: { value: 9 }, uBx: { value: 0 } };
   const rede = new Mesh(new PlaneGeometry(12.8, 1, 48, 6), mat('varying vec3 vP;varying float vD;void main(){float a=1.-(1.-trem(vP.x,.05,.0062))*(1.-trem(vP.y,.05,.0062));gl_FragColor=vec4(vec3(.018,.03,.03)+vec3(.05,.085,.085)*(uG.x*.4+uG.y*.6),a*.92);}', uRede, { vert: `uniform float uBat,uBx;varying vec3 vP;varying float vD;void main(){vec3 p=position;float h=.89+.156*pow(abs(p.x)/6.4,1.6);p.y=(p.y+.5)*h;vP=p;float d=p.x-uBx;p.z+=exp(-uBat*3.2)*sin(uBat*26.-abs(d)*3.)*exp(-d*d*.5)*.22*(1.-pow(abs(p.y/h*2.-1.),3.));vec4 m=modelViewMatrix*vec4(p,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`, p: { transparent: true, side: DoubleSide, depthWrite: false } }));
@@ -142,6 +156,8 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   /* ---------- poeira no ar ---------- */
   { const n = 150, p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p.set([(Math.random() - .5) * 13, Math.random() * 6, -13 + Math.random() * 20], i * 3); s[i] = Math.random(); } const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('s', new BufferAttribute(s, 1));
     const m = new Points(g, mat('varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float a=smoothstep(1.,0.,dot(p,p))*vA;gl_FragColor=vec4(vec3(.7,1.,.97)*a,a);}', { uPx: cena.halo.material.uniforms.uPx }, { vert: 'attribute float s;uniform float uTempo,uPx;varying float vA;void main(){vec3 p=position;p.x+=sin(uTempo*.12+s*40.)*.5;p.y=mod(p.y+uTempo*.03*(s+.3),6.);p.z+=cos(uTempo*.1+s*25.)*.5;vec4 m=modelViewMatrix*vec4(p,1.);vA=.34*(.3+.7*s)*smoothstep(.5,3.,-m.z);gl_PointSize=clamp(uPx*.02/-m.z,1.,7.);gl_Position=projectionMatrix*m;}', p: { transparent: true, depthWrite: false, blending: AdditiveBlending } })); cena.add(m); }
+
+  await folga();
 
   /* ---------- bolas ---------- */
   const RB = .115, geoB = new SphereGeometry(RB, 28, 18), NT = 20;
@@ -163,6 +179,8 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(est.p, 3)); g.setAttribute('c', new BufferAttribute(est.c, 4)); est.m = new Points(g, mat('varying vec4 vC;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);gl_FragColor=vec4(vC.rgb,vC.a*smoothstep(1.,.55,r));}', { uPx: cena.halo.material.uniforms.uPx }, { vert: 'attribute vec4 c;uniform float uPx;varying vec4 vC;void main(){vC=c;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=uPx*.055*(.4+c.a)/-m.z;gl_Position=projectionMatrix*m;}', p: { transparent: true, depthWrite: false } })); est.m.frustumCulled = false; est.m.renderOrder = 5; cena.add(est.m); }
   const estilhaca = (p, n, forca, cores) => { for (let k = 0; k < n; k++) { const i = est.i++ % NE; est.p.set([p.x, p.y, p.z], i * 3); est.v[i].set((Math.random() - .5) * 2, Math.random() * 1.3 - .2, (Math.random() - .3) * 1.4).multiplyScalar(forca * (.5 + Math.random())); const c = lin(cores[k % cores.length]).convertLinearToSRGB(); est.c.set([c.r, c.g, c.b, 1], i * 4); est.t[i] = 0; } };
 
+  await folga();
+
   /* ---------- estado do jogo ---------- */
   const E = { prog: 0, progS: 0, pontos: 0, feitos: 0, caiu: false, quedaT: -1, treme: 0, balanca: 9, luzG: V(1, .5, .3), luzA: V(1, .5, .3), px: 0, py: 0, pxS: 0, pyS: 0, fila: 0, livre: true, vis: true, foco: 0 };
   alvos.forEach(a => { a.estado = 'pe'; a.v = V(0, 0, 0); a.w = V(0, 0, 0); a.t = 9; });
@@ -175,7 +193,7 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
     { p: V(-1.15, 1.72, -1.9), pr: V(-1.0, 1.72, -2.3), o: V(.5, 1.3, -6.4), or: V(.7, 1.3, -6.4), f: 40, r: 54, x: .3, y: .17 },
     { p: V(1.15, 1.95, -1.9), pr: V(.55, 1.95, -2.6), o: V(.02, .98, -6.2), or: V(-.32, .98, -6.2), f: 38, r: 52, x: .2, y: .17 },
     { p: V(0, 1.62, 4.2), o: V(0, 1.15, -6.3), f: 30, r: 46, x: .13, y: .06 },
-    { p: V(-3.9, 1.6, -2.4), pr: V(-4.6, 2.0, -2.2), o: V(0, .75, -7.0), or: V(.5, 1.0, -7.3), f: 38, r: 54, x: .17, y: .21 },
+    { p: V(-3.9, 1.6, -2.4), pr: V(-4.6, 2.0, -2.2), o: V(0, .75, -7.0), or: V(.5, 1.0, -7.3), f: 38, r: 54, x: .17, y: .235 },
   ];
   const LUZ = [V(1.0, .62, .3), V(1.05, .3, .1), V(.62, .1, .03), V(1.05, .5, .22), V(1.05, .5, .22), V(1.1, .42, .16), V(1, 1.05, .85)];
   const cP = V(0, 0, 0), cO = V(0, 0, 0), tmp = V(0, 0, 0), tmp2 = V(0, 0, 0); let W = 1, HH = 1, dpr = 1, retrato = false;
@@ -273,8 +291,21 @@ export async function criarQuadra(canvas, { bin, luz, logo, dprMax = 2, aoBater,
   const vA = V(0, 0, 0);
   function naTela(x, y, z) { vA.set(x, y, z).project(cam); return [(vA.x * .5 + .5) * W, (.5 - vA.y * .5) * HH]; }
   dpr = Math.min(window.devicePixelRatio || 1, dprMax); gl.setPixelRatio(dpr); tamanho(true); atualiza(.016);
-  await gl.compileAsync(cena, cam);                    // prepara os efeitos fora da linha principal: nada trava
-  gl.render(cena, cam);
+  await respira();
+  // efeitos compilados fora da linha principal, onde o navegador deixa
+  if (gl.extensions.has('KHR_parallel_shader_compile')) await gl.compileAsync(cena, cam); else gl.compile(cena, cam);
+  await respira();
+  // primeiro desenho aos poucos e num pontinho só da tela: tudo vai para a placa de vídeo sem segurar a página, inclusive o que só aparece mais tarde
+  {
+    const tudo = []; cena.traverse(o => { if (o.material) { tudo.push([o, o.visible, o.frustumCulled]); o.visible = o.frustumCulled = false; } });
+    gl.setScissorTest(true); gl.setScissor(0, 0, 1, 1);
+    const vistos = new Set(); let g = [];
+    const desenha = async () => { g.forEach(([o]) => { o.visible = true; }); gl.render(cena, cam); g.forEach(([o]) => { o.visible = false; }); g = []; await folga(); };
+    for (const x of tudo) { const f = x[0].material.fragmentShader; g.push(x); if (!vistos.has(f) || g.length > 5) { vistos.add(f); await desenha(); } }   // efeito novo vai sozinho, repetido vai em grupo
+    await desenha();
+    tudo.forEach(([o, v, c]) => { o.visible = v; o.frustumCulled = c; }); gl.setScissorTest(false);
+  }
+  tamanho(); gl.render(cena, cam);
   return {
     E, gl, cena, cam, sacar, naTela, tamanho: () => tamanho(),
     progresso(p) { E.prog = p; }, pontos(n) { E.pontos = n; }, ponteiro(x, y) { E.px = x; E.py = y; },

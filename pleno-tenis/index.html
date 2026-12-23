@@ -28,6 +28,7 @@
 // decide antes de desenhar: com movimento e placa de vídeo, a partida roda em 3D; sem isso, vira uma sequência de quadros
 (function (r) {
   r.classList.add('js');
+  addEventListener('load', function () { if (!r.dataset.pronto) r.className = ''; });   // o site.js não chegou: fica a versão simples, completa
   try {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return;
@@ -163,7 +164,7 @@
 
       <div class="rodape-palco">
         <p class="dica" data-dica></p>
-        <button class="som" type="button" aria-pressed="false">Ligar o som</button>
+        <button class="som" type="button">Ligar o som</button>
         <a class="pula-jogo" href="#usar">Pular a partida</a>
       </div>
     </div>
@@ -285,6 +286,7 @@
       <label><input type="radio" name="plano" value="" checked><span>Não</span></label>
       <label><input type="radio" name="plano" value="Wellhub"><span>Wellhub</span></label>
       <label><input type="radio" name="plano" value="TotalPass"><span>TotalPass</span></label>
+      <p class="aviso-plano" role="status"></p>
     </fieldset>
 
     <label class="campo" for="f-nome">Seu nome <small>(se quiser)</small></label>

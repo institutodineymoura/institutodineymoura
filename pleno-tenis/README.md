@@ -14,7 +14,7 @@ e acesse `http://localhost:8000`.
 
 | O quê | Onde |
 |---|---|
-| Telefone | `index.html`: localizar e substituir `5531999237000` (links) e `99923-7000` (texto) |
+| Telefone | `index.html`: localizar e substituir `5531999237000` (links) e `99923-7000` (texto). O link também está no `404.html` |
 | Horário de um dia | `index.html`, lista `regua`: `data-a` abre, `data-b` fecha, e o texto ao lado. O "Aberto agora", a agenda e os botões de horário leem dali |
 | Dia fechado | na mesma lista, deixe `data-a` e `data-b` iguais (por exemplo 8 e 8) e escreva "fechado" no texto |
 | Horário escrito nos textos | `index.html`: procurar por `22h`, `meio-dia`, `"closes"` e a `description` no começo |
@@ -27,10 +27,15 @@ e acesse `http://localhost:8000`.
 
 ## Ao publicar
 
-1. Envie a pasta inteira, menos `src/`, que só serve para refazer o 3D.
+1. Envie a pasta inteira. `src/` só serve para refazer o 3D e pode ficar de fora.
 2. No `index.html`, troque `img/compartilhar.jpg` em `og:image` pelo endereço completo (`https://dominio/img/compartilhar.jpg`). Sem isso, a imagem pode não aparecer quando alguém compartilha o link no WhatsApp.
 3. Logo abaixo, inclua `<link rel="canonical" href="https://dominio/">`.
-4. Cadastre o endereço no Perfil da Empresa no Google e na bio do Instagram.
+4. No `404.html` (a página de endereço errado), a linha `<base>` diz em que pasta o site está: `/pleno-tennis/` no GitHub Pages, `/` em domínio próprio.
+5. Cadastre o endereço no Perfil da Empresa no Google e na bio do Instagram.
+
+## O que se atualiza sozinho
+
+"Aberto agora", o dia marcado na régua de horários, os próximos 7 dias da agenda, os horários que ainda dão tempo hoje e os feriados nacionais. Vale a hora de Ibirité, mesmo que a pessoa abra o site de outro fuso ou deixe a aba aberta de um dia para o outro.
 
 ## Como o site se adapta
 

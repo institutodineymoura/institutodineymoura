@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="/pleno-tennis/">
+<!-- a linha acima é a pasta do site no GitHub Pages; em domínio próprio, troque por "/" -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fora! Página não encontrada | Pleno Tennis</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4ac9cf">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* a bola passou da linha: canto da quadra visto de cima */
+.fora { --h: 1vh; --x: 60vw; --y: calc(var(--h) * 34); --b: clamp(54px, 7vw, 104px); position: relative; min-height: calc(var(--h) * 100); display: flex; flex-direction: column; justify-content: flex-end; padding: calc(var(--y) + 32px) var(--m) calc(env(safe-area-inset-bottom) + var(--m)); overflow: hidden; background: var(--turquesa); }
+@supports (height: 1svh) { .fora { --h: 1svh; } }
+.canto { position: absolute; left: 0; top: 0; width: var(--x); height: var(--y); background: var(--ciano); border: solid var(--branco); border-width: 0 calc(var(--linha) * 2) calc(var(--linha) * 2) 0; }
+.canto::before { content: ''; position: absolute; top: 0; bottom: 0; right: clamp(40px, 9vw, 130px); width: calc(var(--linha) * 1.4); background: var(--branco); }
+.canto img { position: absolute; left: var(--m); top: calc(env(safe-area-inset-top) + 20px); width: clamp(64px, 7vw, 92px); height: auto; }
+.marca-bola, .bola { position: absolute; border-radius: 50%; }
+.marca-bola { left: calc(var(--x) + var(--b) * .34); top: calc(var(--y) * .52); width: calc(var(--b) * .5); height: calc(var(--b) * .28); background: rgb(8 17 16 / .22); transform: rotate(28deg); }
+.bola { left: calc(var(--x) + var(--b) * 1.02); top: calc(var(--y) * .52 + var(--b) * .5); width: var(--b); height: var(--b); background: var(--branco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76' fill='none' stroke='%231C9D89' stroke-width='5'%3E%3Cpath d='M9 15C27 25 30 52 17 70M67 61C49 51 46 24 59 6'/%3E%3C/svg%3E") center/100%; box-shadow: calc(var(--b) * .13) calc(var(--b) * .13) 0 rgb(8 17 16 / .2); animation: passou .95s cubic-bezier(.3, .2, .5, 1) backwards; }
+.marca-bola { animation: marcou .2s .5s backwards; }
+@keyframes passou {
+  from { transform: translate(-58vw, -34vh) scale(1.9) rotate(-420deg); animation-timing-function: cubic-bezier(.5, 0, .8, .6); }
+  55% { transform: translate(-76%, -62%) scale(.96) rotate(-120deg); animation-timing-function: cubic-bezier(.2, .5, .5, 1); }
+  76% { transform: translate(-28%, -56%) scale(1.22) rotate(-50deg); animation-timing-function: cubic-bezier(.5, 0, .8, .6); }
+  to { transform: none; }
+}
+@keyframes marcou { from { opacity: 0; } }
+.fora h1 { font-size: min(46vw, var(--h) * 46); line-height: .8; margin-left: -.02em; letter-spacing: -.02em; }
+.fora p { margin: clamp(18px, 3vh, 34px) 0 22px; font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.4; max-width: 26em; text-wrap: balance; }
+@media (max-height: 580px) and (orientation: portrait) { .fora { --y: calc(var(--h) * 31); } .fora p { margin: 16px 0 18px; } .fora .acoes { gap: 10px; } }
+@media (max-height: 520px) and (orientation: landscape) { .fora { --y: calc(var(--h) * 29); padding-top: calc(var(--y) + 22px); padding-bottom: 18px; } .canto img { width: 58px; top: 14px; } .fora h1 { font-size: calc(var(--h) * 40); } .fora p { margin: 12px 0; font-size: 1rem; } .fora .bt { min-height: 46px; padding-block: 8px; } }
+</style>
+</head>
+<body>
+<main class="fora">
+  <a class="canto" href="./" aria-label="Pleno Tennis, página inicial"><img src="img/icone.svg" width="92" height="92" alt=""></a>
+  <i class="marca-bola" aria-hidden="true"></i><i class="bola" aria-hidden="true"></i>
+  <h1>Fora!</h1>
+  <p>A bola passou da linha: esta página não existe.</p>
+  <div class="acoes">
+    <a class="bt bt--preto" href="./">Voltar para a quadra</a>
+    <a class="bt bt--linhap" href="https://wa.me/5531999237000" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+  </div>
+</main>
+</body>
+</html>
